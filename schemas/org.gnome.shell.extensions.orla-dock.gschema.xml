@@ -413,6 +413,11 @@
       <default>0.3</default>
       <summary>Opacity of the separators</summary>
     </key>
+    <key name="debug-layout" type="b">
+      <default>false</default>
+      <summary>Debug: check that the glass matches the dock contents</summary>
+      <description>For developers. After every layout change, compares the glass rectangle with the contents; logs a warning and corrects it if they differ by more than 1 px.</description>
+    </key>
     <key name="corner-radius" type="i">
       <range min="0" max="40"/>
       <default>18</default>

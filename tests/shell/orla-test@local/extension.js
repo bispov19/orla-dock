@@ -1440,6 +1440,8 @@ async function testDisableEnable() {
     await Main.extensionManager.enableExtension(UUID);
     await sleep(2000);
     check(orla()?.state === 1 && orlaActors() >= 1, 'reativar funciona');
+    const fit = manager()?._docks[0]?.fitProblems() ?? ['sem dock'];
+    check(fit.length === 0, `reativar: o vidro bate com o conteúdo${fit.length ? ` — ${fit.join('; ')}` : ''}`);
 }
 
 // ---------- O vidro acompanha a dock ----------
@@ -1465,6 +1467,52 @@ async function setMonitorScale(wanted) {
         [serial, 1, [[0, 0, scale, 0, true, [[connector, mode[0], {}]]]], {}]));
     await sleep(2500);
     return scale;
+}
+
+/** Dois monitores lado a lado, cada um com a sua escala. */
+async function setTwoScales(a, b) {
+    const [serial, monitors] = (await displayConfig('GetCurrentState', null)).recursiveUnpack();
+    let x = 0;
+    const logical = monitors.map(([[connector], modes], i) => {
+        const mode = modes.find(m => m[6]['is-current']) ?? modes[0];
+        const scale = mode[5].reduce((p, q) => Math.abs(q - [a, b][i]) < Math.abs(p - [a, b][i]) ? q : p);
+        const at = x;
+        x += Math.round(mode[1] / scale);
+        return [at, 0, scale, 0, i === 0, [[connector, mode[0], {}]]];
+    });
+    await displayConfig('ApplyMonitorsConfig', new GLib.Variant('(uua(iiduba(ssa{sv}))a{sv})', [serial, 1, logical, {}]));
+    await sleep(3000);
+    return logical.map(l => l[2].toFixed(2)).join(' + ');
+}
+
+async function testTwoMonitors(settings) {
+    if (Main.layoutManager.monitors.length < 2)
+        return;
+    Main.overview.hide();
+    const iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    iface.set_boolean('enable-hot-corners', false);
+    for (const key of ['blur-adaptive', 'blur-refraction', 'blur-dispersion', 'blur-sheen', 'blur-grain',
+        'blur-border-glow', 'blur-tint-opacity', 'blur-brightness', 'background-opacity', 'border-opacity'])
+        settings.set_double(key, 0);
+    settings.set_double('blur-vibrancy', 1);
+    settings.set_double('blur-intensity', 8);
+    settings.set_boolean('blur-enabled', true);
+    settings.set_boolean('multi-monitor', true);
+    for (const [a, b] of [[1.5, 1], [1.3333, 2], [1, 1.25]]) {
+        const scales = await setTwoScales(a, b);
+        const pattern = patternActor();
+        for (const size of [64, 100, 40]) {
+            settings.set_int('icon-size', size);
+            await sleep(1000);
+            for (const dock of manager()._docks) {
+                const problems = [...dock.fitProblems(), ...glassGeometry(dock), ...compareGlass(dock, await livePixels(dock))];
+                check(problems.length === 0, `dois monitores: ${scales}, monitor ${dock.monitorIndex}, ícone ${size}` +
+                    `${problems.length ? ` — ${problems.join('; ')}` : ''}`);
+            }
+        }
+        pattern.destroy();
+    }
+    iface.reset('enable-hot-corners');
 }
 
 const tri = v => 255 - Math.abs(Math.round(v) % 510 - 255);
@@ -1589,6 +1637,196 @@ async function livePixels(dock) {
         const o = Math.floor((y - oy) * scale) * stride + Math.floor((x - ox) * scale) * n;
         return [data[o] ?? 0, data[o + 1] ?? 0, data[o + 2] ?? 0];
     };
+}
+
+/** Amostra cada quadro enquanto `action` roda: o vidro contém os ícones? */
+async function watchFrames(dock, action) {
+    const stats = {frames: 0, outside: 0, lengths: new Set(), worst: 0, jump: 0};
+    let last = null;
+    const id = global.stage.connect('after-paint', () => {
+        const bar = dock.backgroundActor;
+        if (!bar.get_stage())
+            return;
+        const [bx, by] = bar.get_transformed_position();
+        const [bw, bh] = bar.get_transformed_size();
+        stats.frames++;
+        const length = dock.axis.vertical ? bh : bw;
+        if (last !== null)
+            stats.jump = Math.max(stats.jump, Math.abs(length - last));
+        last = length;
+        stats.lengths.add(Math.round(length));
+        // O ícone inteiro no eixo longo (na ampliação ele sai no outro eixo,
+        // de propósito).
+        for (const item of dock.getItems()) {
+            const icon = item._iconBin ?? item;
+            if (item.growth < 1 || !icon.mapped)
+                continue;
+            const [x, y] = icon.get_transformed_position();
+            const [w, h] = icon.get_transformed_size();
+            const [a, b, from, to] = dock.axis.vertical ? [y, y + h, by, by + bh] : [x, x + w, bx, bx + bw];
+            const out = Math.max(from - a, b - to);
+            if (out > 1) {
+                stats.outside++;
+                stats.worst = Math.max(stats.worst, out);
+            }
+        }
+    });
+    await action();
+    global.stage.disconnect(id);
+    return stats;
+}
+
+async function testGlassTransitions(settings) {
+    Main.overview.hide();
+    const iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    iface.set_boolean('enable-hot-corners', false);
+    const favorites = global.settings.get_strv('favorite-apps');
+    const dock = () => manager()._docks[0];
+    const pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    pointer.notify_absolute_motion(GLib.get_monotonic_time(), 5, 400);
+    settings.set_boolean('blur-enabled', true);
+    await sleep(800);
+    const ok = what => {
+        const problems = [...dock().fitProblems(), ...glassGeometry(dock())];
+        check(problems.length === 0, `transição: ${what}${problems.length ? ` — ${problems.join('; ')}` : ''}`);
+    };
+    const detail = s => `${s.frames} quadros, ${s.lengths.size} larguras, salto máx. ${s.jump.toFixed(0)} px, fora ${s.outside} (${s.worst.toFixed(1)} px)`;
+
+    for (const position of ['bottom', 'left', 'right', 'top']) {
+        settings.set_string('position', position);
+        settings.set_int('icon-size', 40);
+        await sleep(1300);
+        for (const size of [96, 32]) {
+            const s = await watchFrames(dock(), async () => {
+                settings.set_int('icon-size', size);
+                await sleep(500);
+            });
+            check(s.outside === 0 && s.lengths.size >= 5, `transição: ${position}, para ${size}, suave e com os ícones dentro (${detail(s)})`);
+            ok(`${position}, ${size}, valor final`);
+        }
+    }
+    settings.set_string('position', 'bottom');
+    await sleep(1300);
+
+    // O slider: muitas mudanças, cada uma interrompendo a anterior.
+    const s = await watchFrames(dock(), async () => {
+        for (let round = 0; round < 4; round++) {
+            for (let size = 24; size <= 128; size += 4) {
+                settings.set_int('icon-size', round % 2 ? 152 - size : size);
+                await sleep(16);
+            }
+        }
+        await sleep(600);
+    });
+    check(s.outside === 0, `transição: slider de 24 a 128 e de volta, 4 vezes (${detail(s)})`);
+    ok('depois do slider');
+    for (let i = 0; i < 12; i++) {
+        settings.set_int('icon-size', i % 2 ? 24 : 128);
+        await sleep(70);
+    }
+    await sleep(600);
+    ok('interrompida 12 vezes no meio');
+
+    // Escondida no meio da transição: o valor final vale mesmo assim.
+    settings.set_int('icon-size', 80);
+    await sleep(60);
+    dock().root.hide();
+    await sleep(100);
+    check(dock()._reshape === null, 'transição: esconder a dock no meio aplica o valor final');
+    dock().root.show();
+    await sleep(300);
+    ok('escondida e mostrada no meio');
+
+    // Cantos proporcionais ao tamanho.
+    const radii = [];
+    for (const size of [24, 48, 96]) {
+        settings.set_int('icon-size', size);
+        await sleep(600);
+        radii.push([dock().geometry.iconSize, dock()._blurEffect.cornerRadius]);
+    }
+    const base = settings.get_int('corner-radius');
+    check(radii.every(([size, r]) => Math.abs(r - base * size / 48) <= 1),
+        `transição: cantos proporcionais (${radii.map(r => r.join('→')).join(', ')})`);
+
+    // Item entra e sai com o mouse em cima (ampliada).
+    settings.set_int('icon-size', 48);
+    await sleep(600);
+    const bar = dock().backgroundActor;
+    const [x, y] = bar.get_transformed_position();
+    const [w, h] = bar.get_transformed_size();
+    pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + w - 40, y + h / 2);
+    await sleep(60);
+    pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + w - 42, y + h / 2);
+    await sleep(900);
+    const extra = Shell.AppSystem.get_default().get_installed().filter(i => i.should_show()).map(i => i.get_id())
+        .filter(id => !favorites.includes(id) && Shell.AppSystem.get_default().lookup_app(id)).slice(0, 6);
+    const hover = await watchFrames(dock(), async () => {
+        // O mouse não para: é com a lupa animando que o fundo se atrasava.
+        const wiggle = async () => {
+            for (let k = 0; k < 60; k++) {
+                pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + w - 40 - 30 * Math.abs(Math.sin(k / 4)), y + h / 2);
+                await sleep(16);
+            }
+        };
+        global.settings.set_strv('favorite-apps', [...favorites, ...extra]);
+        await wiggle();
+        global.settings.set_strv('favorite-apps', favorites);
+        await wiggle();
+    });
+    check(hover.outside === 0, `transição: itens entram e saem com a dock ampliada (${detail(hover)})`);
+    pointer.notify_absolute_motion(GLib.get_monotonic_time(), 5, 400);
+    await sleep(900);
+    ok('depois de entrar e sair item');
+
+    // Com o leque aberto.
+    const stack = dock().getItems().find(i => i.key.startsWith('stack:') || i.key.startsWith('place:'));
+    if (stack?.openPopup || stack?.toggle || stack?.open) {
+        (stack.openPopup ?? stack.toggle ?? stack.open).call(stack);
+        await sleep(500);
+        const fan = await watchFrames(dock(), async () => {
+            settings.set_int('icon-size', 70);
+            await sleep(500);
+        });
+        check(fan.outside === 0, `transição: com o leque aberto (${detail(fan)})`);
+        ok('com o leque aberto');
+        dock()._items.get(stack.key)?.closePopup?.();
+        await sleep(500);
+    } else {
+        log('INFO', `sem pilha para abrir o leque (${dock().getItems().map(i => i.key).join(' ')})`);
+    }
+
+    // Bloquear e desbloquear.
+    Main.sessionMode.pushMode('unlock-dialog');
+    await sleep(1000);
+    Main.sessionMode.popMode('unlock-dialog');
+    await sleep(1500);
+    ok('depois de bloquear e desbloquear');
+
+    // Sem vidro a conta é a mesma.
+    settings.set_boolean('blur-enabled', false);
+    for (const size of [100, 30]) {
+        settings.set_int('icon-size', size);
+        await sleep(600);
+        ok(`sem vidro, ícone ${size}`);
+    }
+    settings.set_boolean('blur-enabled', true);
+
+    // A verificação de debug acha e corrige uma divergência plantada.
+    settings.set_boolean('debug-layout', true);
+    await sleep(700);
+    dock()._skin.set_size(50, 10);
+    const broken = dock().fitProblems().length;
+    await sleep(1200);
+    check(broken > 0 && dock().fitProblems().length === 0, `debug: divergência plantada (${broken}) é corrigida sozinha`);
+    settings.set_boolean('debug-layout', false);
+    await sleep(100);
+    check(dock()._debugIds === null, 'debug: desligado, nada fica conectado');
+
+    for (const key of ['icon-size', 'position', 'blur-enabled', 'debug-layout'])
+        settings.reset(key);
+    iface.reset('enable-hot-corners');
+    await sleep(800);
 }
 
 async function testGlassFit(settings, {scales = [1, 1.25, 1.3333, 2], sizes = [32, 96, 49]} = {}) {
@@ -1750,9 +1988,17 @@ async function testGlassFit(settings, {scales = [1, 1.25, 1.3333, 2], sizes = [3
 }
 
 async function run() {
+    if (GLib.getenv('ORLA_TEST_ONLY') === 'twomonitors') {
+        await sleep(3000);
+        await testTwoMonitors(orla().stateObj.getSettings());
+        log('DONE');
+        return;
+    }
     if (GLib.getenv('ORLA_TEST_ONLY') === 'glassfit') {
         await sleep(3000);
-        await testGlassFit(orla().stateObj.getSettings());
+        if (!GLib.getenv('ORLA_TEST_SKIPFIT'))
+            await testGlassFit(orla().stateObj.getSettings());
+        await testGlassTransitions(orla().stateObj.getSettings());
         log('DONE');
         return;
     }
@@ -1779,6 +2025,7 @@ async function run() {
     await testLockScreen(settings);
     await testGlass(settings);
     await testGlassFit(settings, {scales: [1.3333], sizes: [32, 64]});
+    await testGlassTransitions(settings);
     if (!QUICK)
         await testAllSettings(settings);
     await testDisableEnable();

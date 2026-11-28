@@ -558,6 +558,24 @@ async function magnifySteady(tag) {
     settings.set_int('icon-size', 96);
     settings.set_boolean('blur-enabled', !variant.includes('noglass'));
     global.settings.set_strv('favorite-apps', many);
+    // frac = a tela em escala 1,33, como em muitos notebooks.
+    if (variant.includes('frac')) {
+        const call = (method, args) => new Promise((resolve, reject) => Gio.DBus.session.call('org.gnome.Mutter.DisplayConfig',
+            '/org/gnome/Mutter/DisplayConfig', 'org.gnome.Mutter.DisplayConfig', method, args, null,
+            Gio.DBusCallFlags.NONE, -1, null, (bus, res) => {
+                try {
+                    resolve(bus.call_finish(res));
+                } catch (e) {
+                    reject(e);
+                }
+            }));
+        const [serial, [[[connector], modes]]] = (await call('GetCurrentState', null)).recursiveUnpack();
+        const mode = modes.find(m => m[6]['is-current']) ?? modes[0];
+        const scale = mode[5].reduce((a, b) => Math.abs(b - 4 / 3) < Math.abs(a - 4 / 3) ? b : a);
+        await call('ApplyMonitorsConfig', new GLib.Variant('(uua(iiduba(ssa{sv}))a{sv})',
+            [serial, 1, [[0, 0, scale, 0, true, [[connector, mode[0], {}]]]], {}]));
+        log(JSON.stringify({name: `${tag}: escala`, escala: scale}));
+    }
     await sleep(3000);
     const dock = manager()._docks[0];
     const rss = () => Math.round(Number(new TextDecoder().decode(
@@ -614,8 +632,18 @@ async function magnifySteady(tag) {
             log(JSON.stringify({name: `${tag}: rss ${i}`, mb: samples.at(-1)}));
             return GLib.SOURCE_CONTINUE;
         });
-        await record(`${tag}: contínuo ${i}`, () => sweep(dock, pointer, variant.includes('away') ? 400 : 0),
-            () => Boolean(dock._magnifier._timeline?.is_playing()));
+        // resize = o slider de tamanho, de ponta a ponta, em vez do mouse.
+        const slider = async () => {
+            for (let k = 0; k < 120; k++) {
+                settings.set_int('icon-size', 32 + Math.round(64 * Math.abs(Math.sin(k / 12))));
+                await sleep(33);
+            }
+            settings.set_int('icon-size', 96);
+            await sleep(500);
+        };
+        await record(`${tag}: contínuo ${i}`,
+            variant.includes('resize') ? slider : () => sweep(dock, pointer, variant.includes('away') ? 400 : 0),
+            () => Boolean(variant.includes('resize') ? dock._reshape : dock._magnifier._timeline?.is_playing()));
         GLib.source_remove(sampler);
         probe?.stop();
         const before = rss();
