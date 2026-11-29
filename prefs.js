@@ -48,7 +48,7 @@ function aboutInfo(metadata, extensionPath) {
         license: 'MIT + Attribution',
         repoUrl: metadata.url ?? 'https://github.com/bispov19/orla-dock',
         logoPath: GLib.build_filenamev([extensionPath, 'icons', 'orla-dock-mark.svg']),
-        author: {name: 'Vinícius de Souza Bispo', role: _('Web Developer · Author and maintainer')},
+        author: {name: 'ViniB19', role: _('Web Developer · Author and maintainer')},
         // Só recursos que existem de verdade (ver README).
         features: [
             _('Wave magnification'),
