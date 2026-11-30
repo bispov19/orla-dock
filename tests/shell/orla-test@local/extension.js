@@ -1648,6 +1648,441 @@ async function livePixels(dock) {
     };
 }
 
+// ---------- A ampliação termina quando o ponteiro sai ----------
+
+/**
+ * Sai da dock por um caminho e mede, quadro a quadro: quanto tempo entre o
+ * ponteiro sair (pela geometria, sem perguntar à dock) e a escala começar a
+ * cair, até chegar a 1, e se algo deu um salto.
+ */
+async function measureExit(dock, pointer, {from, to, ms, during = null}) {
+    const now = () => GLib.get_monotonic_time() / 1000;
+    const move = (x, y) => pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+    const items = dock.getItems().filter(i => i._iconBin);
+    const peak = () => items.reduce((m, i) => Math.max(m, i.waveScale ?? 1), 1);
+    const rect = () => {
+        const [x, y] = dock._skin.get_transformed_position();
+        const [w, h] = dock._skin.get_transformed_size();
+        return [x, y, x + w, y + h];
+    };
+    const SLACK = 12;
+    const outside = (x, y) => {
+        const [x1, y1, x2, y2] = rect();
+        if (x >= x1 - SLACK && x <= x2 + SLACK && y >= y1 - SLACK && y <= y2 + SLACK)
+            return false;
+        return !items.some(i => {
+            const [ix, iy] = i._iconBin.get_transformed_position();
+            const [iw, ih] = i._iconBin.get_transformed_size();
+            return x >= ix - SLACK && x <= ix + iw + SLACK && y >= iy - SLACK && y <= iy + ih + SLACK;
+        });
+    };
+    move(...from);
+    await sleep(40);
+    move(from[0] + 1, from[1]);
+    await sleep(900);
+    const top = peak();
+    const frames = [];
+    let exitAt = 0;
+    const id = global.stage.connect('after-paint', () => {
+        const [px, py] = global.get_pointer();
+        const t = now();
+        if (!exitAt && outside(px, py))
+            exitAt = t;
+        frames.push([t, ...items.map(i => i.waveScale ?? 1)]);
+    });
+    const t0 = now();
+    for (;;) {
+        const k = Math.min(1, (now() - t0) / ms);
+        move(from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k);
+        if (!exitAt) {
+            const [px, py] = global.get_pointer();
+            if (outside(px, py))
+                exitAt = now();
+        }
+        if (k >= 1)
+            break;
+        await sleep(8);
+    }
+    during?.();
+    // O mouse CONTINUA andando longe da dock (é como se usa um mouse).
+    for (let i = 0; i < 90; i++) {
+        move(to[0] + Math.sin(i) * 6, to[1] + Math.cos(i) * 3);
+        await sleep(10);
+    }
+    global.stage.disconnect(id);
+    const max = f => Math.max(...f.slice(1));
+    let startAt = 0, endAt = 0, jump = 0, waited = 0;
+    const atExit = frames.filter(f => f[0] <= exitAt).at(-1);
+    let last = atExit ? max(atExit) : top;
+    for (const f of frames.filter(x => x[0] > exitAt)) {
+        if (!startAt && max(f) < last - 0.002)
+            startAt = f[0];
+        else if (!startAt)
+            waited++;       // quadros desenhados sem reação
+        if (!startAt)
+            last = Math.max(last, max(f));
+        if (!endAt && max(f) <= 1.001)
+            endAt = f[0];
+    }
+    for (let i = 1; i < frames.length; i++) {
+        for (let k = 1; k < frames[i].length; k++)
+            jump = Math.max(jump, Math.abs(frames[i][k] - frames[i - 1][k]) / Math.max(1, (frames[i][0] - frames[i - 1][0]) / 16.7));
+    }
+    return {
+        top, waited, exit: exitAt > 0,
+        start: startAt ? startAt - exitAt : last <= 1.002 ? 0 : Infinity,
+        end: endAt ? endAt - exitAt : last <= 1.002 ? 0 : Infinity,
+        jump: jump / Math.max(0.01, top - 1), final: peak(),
+    };
+}
+
+async function testMagnifierExit(settings, {positions = ['bottom', 'left', 'right', 'top'], sizes = [32, 64, 96], scales = null} = {}) {
+    Main.overview.hide();
+    const iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    iface.set_boolean('enable-hot-corners', false);
+    const favorites = global.settings.get_strv('favorite-apps');
+    const pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    const dock = () => manager()._docks[0];
+    const run = async (what, options) => {
+        const r = await measureExit(dock(), pointer, options);
+        const text = `começa em ${r.start.toFixed(0)} ms, termina em ${r.end.toFixed(0)} ms, maior passo ${(r.jump * 100).toFixed(0)}%, pico ${r.top.toFixed(2)}, final ${r.final.toFixed(3)}`;
+        // Reage no primeiro quadro desenhado depois de sair (o `waited` de 1
+        // é o quadro em que o ponteiro saiu depois de o relógio ter lido).
+        check(r.top > 1.2 && r.exit && r.start <= 24 && r.waited <= 1 && r.end < 700 && r.jump < 0.45 && Math.abs(r.final - 1) < 0.001,
+            `ampliação: ${what} (${text})`);
+    };
+    const spots = () => {
+        const [x, y] = dock()._skin.get_transformed_position();
+        const [w, h] = dock()._skin.get_transformed_size();
+        const v = dock().axis.vertical;
+        const g = dock().geometry;
+        const at = f => v ? [x + w / 2, y + h * f] : [x + w * f, y + h / 2];
+        // No meio do primeiro e do último ícone.
+        const e = (g.endPadding + g.iconSize / 2) / (v ? h : w);
+        return {x, y, w, h, v, first: at(e), middle: at(0.5), last: at(1 - e)};
+    };
+    for (const wanted of scales ?? [null]) {
+    let label = '';
+    if (wanted !== null)
+        label = `escala ${(await setMonitorScale(wanted)).toFixed(2)}, `;
+    for (const position of positions) {
+        for (const size of position === 'bottom' ? sizes : [56]) {
+            settings.set_string('position', position);
+            settings.set_int('icon-size', size);
+            await sleep(1500);
+            const s = spots();
+            const far = 260;
+            const W = global.stage.width - 2, H = global.stage.height - 2;
+            const clamp = ([x, y]) => [Math.max(1, Math.min(W, x)), Math.max(1, Math.min(H, y))];
+            const paths = s.v ? [
+                ['pelo fim', s.last, [s.last[0], s.y + s.h + far]],
+                ['pelo começo', s.first, [s.first[0], s.y - far]],
+                ['pela esquerda', s.middle, [s.x - far, s.middle[1]]],
+                ['pela direita', s.middle, [s.x + s.w + far, s.middle[1]]],
+            ] : [
+                ['pela direita da lixeira', s.last, [s.x + s.w + far, s.last[1]]],
+                ['pela esquerda dos aplicativos', s.first, [s.x - far, s.first[1]]],
+                ['por cima', s.middle, [s.middle[0], s.y - far]],
+                ['por baixo', s.last, [s.last[0], s.y + s.h + far]],
+                ['na diagonal', s.last, [s.x + s.w + far, s.y - far]],
+            ];
+            for (const [name, from, to] of paths) {
+                const end = clamp(to);
+                // Sem espaço daquele lado da tela, não há como sair por ali.
+                const gap = Math.max(s.x - end[0], end[0] - s.x - s.w, s.y - end[1], end[1] - s.y - s.h);
+                if (gap < 16)
+                    continue;
+                for (const [speed, ms] of [['rápido', 24], ['normal', 160], ['devagar', 700]])
+                    await run(`${label}${position} ${size}, ${name}, ${speed}`, {from, to: end, ms});
+            }
+        }
+    }
+    }
+    if (scales)
+        await setMonitorScale(1);
+    settings.set_string('position', 'bottom');
+    settings.set_int('icon-size', 64);
+    await sleep(1500);
+    const s = spots();
+    const away = [s.middle[0], s.y - 300];
+    for (const style of ['fluid', 'domino', 'cylinder', 'magnetic', 'jelly', 'coverflow']) {
+        settings.set_string('magnification-style', style);
+        await sleep(200);
+        await run(`estilo ${style}`, {from: s.middle, to: away, ms: 100});
+    }
+    settings.reset('magnification-style');
+    // Vai e volta: entra de novo antes de terminar de sair.
+    const r = await measureExit(dock(), pointer, {from: s.last, to: [s.x + s.w + 200, s.last[1]], ms: 60});
+    void r;
+    const move = p => pointer.notify_absolute_motion(GLib.get_monotonic_time(), ...p);
+    let worst = 0, prev = null;
+    const id = global.stage.connect('after-paint', () => {
+        const m = dock().getItems().map(i => i.waveScale ?? 1);
+        if (prev && prev.length === m.length)
+            worst = Math.max(worst, ...m.map((v, i) => Math.abs(v - prev[i])));
+        prev = m;
+    });
+    for (let i = 0; i < 40; i++) {
+        move(i % 2 ? s.middle : away);
+        await sleep(55);
+    }
+    move(away);
+    await sleep(900);
+    global.stage.disconnect(id);
+    check(worst < 0.5 && dock().getItems().every(i => Math.abs((i.waveScale ?? 1) - 1) < 0.001),
+        `ampliação: 40 entradas e saídas seguidas, sem salto e sem prender (maior passo ${worst.toFixed(2)})`);
+
+    // Menu de contexto e leque: a volta é suave, nunca de uma vez.
+    for (const [what, open, close] of [
+        ['menu de contexto', () => dock().openDockMenu(dock()._skin), () => dock()._menu?.close?.()],
+        ['leque', () => dock().getItems().find(i => i.openPopup)?.openPopup(), () => dock().getItems().find(i => i.closePopup)?.closePopup()],
+    ]) {
+        move(s.last);
+        await sleep(30);
+        move([s.last[0] + 1, s.last[1]]);
+        await sleep(800);
+        const steps = [];
+        const before = Math.max(...dock().getItems().map(i => i.waveScale ?? 1));
+        let last = before;
+        const fid = global.stage.connect('after-paint', () => {
+            const m = Math.max(...dock().getItems().map(i => i.waveScale ?? 1));
+            steps.push(last - m);
+            last = m;
+        });
+        open();
+        await sleep(700);
+        global.stage.disconnect(fid);
+        const biggest = Math.max(0, ...steps) / Math.max(0.01, before - 1);
+        check(before > 1.2 && biggest < 0.5 && last < 1.001,
+            `ampliação: abrir ${what} relaxa suavemente (maior passo ${(biggest * 100).toFixed(0)}%, final ${last.toFixed(3)})`);
+        close();
+        await sleep(500);
+        move(away);
+        await sleep(800);
+    }
+
+    // O ponteiro sobe pelo ícone ampliado: continua nele, e ele é clicável.
+    const hoverLast = async () => {
+        move(s.middle);
+        await sleep(30);
+        move([s.middle[0] + 1, s.middle[1]]);
+        await sleep(800);
+    };
+    const peak = () => Math.max(...dock().getItems().map(i => i.waveScale ?? 1));
+    await hoverLast();
+    const target = dock().getItems().filter(i => i._iconBin).reduce((a, b) => (a.waveScale ?? 1) > (b.waveScale ?? 1) ? a : b);
+    const [bx, by] = target._iconBin.get_transformed_position();
+    const [bw] = target._iconBin.get_transformed_size();
+    const top = [bx + bw / 2, by + 6];
+    for (let i = 1; i <= 10; i++) {
+        move([s.middle[0] + (top[0] - s.middle[0]) * i / 10, s.middle[1] + (top[1] - s.middle[1]) * i / 10]);
+        await sleep(16);
+    }
+    await sleep(500);
+    const over = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, ...top);
+    check(peak() > 1.5 && target.contains(over) && top[1] < s.y,
+        `ampliação: sobre a parte do ícone que passa da dock, continua e é clicável (${peak().toFixed(2)}, ${Math.round(s.y - top[1])} px acima)`);
+    move([top[0], top[1] - 40]);
+    await sleep(700);
+    check(Math.abs(peak() - 1) < 0.001, 'ampliação: logo acima do ícone, volta ao normal');
+
+    // Varre a dock inteira, com 22 ícones e tamanho grande, e sai.
+    const many = Shell.AppSystem.get_default().get_installed().filter(i => i.should_show()).map(i => i.get_id())
+        .filter(i => Shell.AppSystem.get_default().lookup_app(i)).slice(0, 22);
+    global.settings.set_strv('favorite-apps', many);
+    settings.set_int('icon-size', 96);
+    await sleep(2000);
+    const wide = spots();
+    const work = [];
+    let began = 0;
+    const w1 = global.stage.connect('before-update', () => (began = GLib.get_monotonic_time()));
+    const w2 = global.stage.connect('after-paint', () => began && work.push((GLib.get_monotonic_time() - began) / 1000));
+    for (let round = 0; round < 6; round++) {
+        for (let i = 0; i <= 40; i++) {
+            const k = round % 2 ? 1 - i / 40 : i / 40;
+            move([wide.first[0] + (wide.last[0] - wide.first[0]) * k, wide.middle[1]]);
+            await sleep(round < 2 ? 12 : 5);
+        }
+    }
+    move([wide.middle[0], wide.y - 300]);
+    await sleep(800);
+    global.stage.disconnect(w1);
+    global.stage.disconnect(w2);
+    work.sort((a, b) => a - b);
+    const slow = work.filter(v => v > 16.6).length;
+    check(slow === 0 && peak() === 1, `ampliação: varrer ${dock().getItems().length} ícones no tamanho grande e sair ` +
+        `(${work.length} quadros, p99 ${work[Math.floor(work.length * 0.99)].toFixed(1)} ms, pior ${work.at(-1).toFixed(1)} ms, acima de 16,6: ${slow})`);
+
+    // Itens entram e saem com o ponteiro parado: cada ícone leva a própria
+    // ampliação, sem trocar com o vizinho.
+    global.settings.set_strv('favorite-apps', many.slice(2, 10));
+    settings.set_int('icon-size', 64);
+    await sleep(1800);
+    const still = spots();
+    move(still.middle);
+    await sleep(30);
+    move([still.middle[0] + 1, still.middle[1]]);
+    await sleep(800);
+    let swap = 0;
+    let seen = new Map();
+    const sid = global.stage.connect('after-paint', () => {
+        const nowSeen = new Map(dock().getItems().map(i => [i.key, i.waveScale ?? 1]));
+        for (const [key, v] of nowSeen)
+            swap = Math.max(swap, seen.has(key) ? Math.abs(v - seen.get(key)) : 0);
+        seen = nowSeen;
+    });
+    for (const list of [many.slice(0, 10), many.slice(2, 10), many.slice(4, 10), many.slice(1, 10)]) {
+        global.settings.set_strv('favorite-apps', list);
+        await sleep(700);
+    }
+    global.stage.disconnect(sid);
+    check(swap < 0.45 && peak() > 1.2, `ampliação: itens entrando e saindo com o ponteiro parado (maior passo ${swap.toFixed(2)}, pico ${peak().toFixed(2)})`);
+    move([still.middle[0], still.y - 300]);
+    await sleep(800);
+    check(peak() === 1 && !dock()._magnifier.running, 'ampliação: depois dos itens, sai e para');
+    global.settings.set_strv('favorite-apps', favorites);
+    await sleep(1800);
+
+    // Situações em que nenhum evento de saída chega.
+    const settle = async (what, act, undo) => {
+        await hoverLast();
+        const before = peak();
+        await act();
+        await sleep(900);
+        const after = peak();
+        await undo?.();
+        move(away);
+        await sleep(900);
+        check(before > 1.2 && Math.abs(after - 1) < 0.001, `ampliação: ${what} (${before.toFixed(2)} → ${after.toFixed(3)})`);
+    };
+    await settle('arrastar um ícone', () => dock().onDragBegin(dock().getItems().find(i => i.key.startsWith('app:'))),
+        () => dock().onDragEnd?.(dock().getItems().find(i => i.key.startsWith('app:'))));
+    await settle('ponteiro teleportado para longe', () => move(away));
+    await settle('sair por cima do rótulo', async () => {
+        for (let i = 0; i <= 12; i++) {
+            move([s.middle[0], s.middle[1] - i * 20]);
+            await sleep(16);
+        }
+    });
+    await settle('sair com o leque aberto', async () => {
+        dock().getItems().find(i => i.openPopup)?.openPopup();
+        await sleep(250);
+        for (let i = 0; i <= 12; i++) {
+            move([s.middle[0] + i * 20, s.middle[1] - i * 20]);
+            await sleep(16);
+        }
+    }, () => dock().getItems().find(i => i.closePopup)?.closePopup());
+    await settle('trocar de área de trabalho', async () => {
+        const ws = global.workspace_manager;
+        (ws.get_workspace_by_index(1) ?? ws.append_new_workspace(false, global.get_current_time())).activate(global.get_current_time());
+        await sleep(100);
+        move(away);
+    }, () => global.workspace_manager.get_workspace_by_index(0).activate(global.get_current_time()));
+    await settle('abrir a Visão Geral', async () => {
+        Main.overview.show();
+        await sleep(300);
+        move([s.middle[0], s.y - 200]);
+        await sleep(600);
+    }, async () => {
+        Main.overview.hide();
+        await sleep(800);
+    });
+    // O relógio parou no meio (a tela dele sumiu): o próximo movimento o religa.
+    await hoverLast();
+    dock()._magnifier._timeline.stop();
+    move(away);
+    await sleep(40);
+    move([away[0] + 4, away[1]]);
+    await sleep(900);
+    check(peak() === 1, 'ampliação: relógio morto no meio se religa sozinho');
+    // Debug: mede a saída e avisa se algo prender.
+    settings.set_boolean('debug-layout', true);
+    await settle('com o modo debug ligado', () => move(away));
+    await hoverLast();
+    const realTick = dock()._magnifier._tick;
+    dock()._magnifier._tick = () => {};
+    move(away);
+    await sleep(200);
+    const stuck = peak();
+    dock()._magnifier._tick = realTick;
+    await sleep(900);
+    check(stuck > 1.2 && peak() === 1, 'ampliação: escala presa é corrigida');
+    settings.set_boolean('debug-layout', false);
+    await settle('outro ator na frente da dock', async () => {
+        const block = new St.Widget({reactive: true, x: s.x - 50, y: s.y - 50, width: s.w + 100, height: s.h + 60});
+        Main.uiGroup.add_child(block);
+        settle.block = block;
+        await sleep(60);
+        move([s.middle[0] + 6, s.middle[1]]);
+        await sleep(60);
+        move([s.middle[0] + 12, s.middle[1]]);
+    }, () => settle.block.destroy());
+    await settle('diálogo modal', async () => {
+        settle.grabActor = new St.Widget({reactive: true, can_focus: true, width: 10, height: 10});
+        Main.uiGroup.add_child(settle.grabActor);
+        settle.grab = Main.pushModal(settle.grabActor);
+        await sleep(60);
+        move([s.middle[0] + 6, s.middle[1]]);
+    }, () => {
+        Main.popModal(settle.grab);
+        settle.grabActor.destroy();
+    });
+    await hoverLast();
+    Main.sessionMode.pushMode('unlock-dialog');
+    await sleep(800);
+    Main.sessionMode.popMode('unlock-dialog');
+    await sleep(1500);
+    move(away);
+    await sleep(900);
+    check(Math.abs(peak() - 1) < 0.001, 'ampliação: depois de bloquear e desbloquear');
+
+    // Ponteiro parado sobre a dock: o relógio só confere, não desenha.
+    await hoverLast();
+    await sleep(600);
+    const cpu = () => {
+        const f = new TextDecoder().decode(GLib.file_get_contents('/proc/self/stat')[1]).split(') ')[1].split(' ');
+        return Number(f[11]) + Number(f[12]);
+    };
+    let painted = 0;
+    const pid = global.stage.connect('after-paint', () => painted++);
+    const busy = cpu();
+    await sleep(3000);
+    const used = (cpu() - busy) / 3;
+    global.stage.disconnect(pid);
+    check(painted <= 4, `ampliação: ponteiro parado sobre a dock, ${painted} quadros desenhados em 3 s, ${used.toFixed(1)}% de CPU`);
+    move(away);
+    await sleep(900);
+
+    // Repouso: nada roda.
+    let frames = 0;
+    const fid = global.stage.connect('before-update', () => frames++);
+    await sleep(1500);
+    global.stage.disconnect(fid);
+    check(!dock()._magnifier.moving && frames < 20, `ampliação: em repouso nada roda (${frames} quadros em 1,5 s)`);
+
+    // Estilos sem ampliação: o ponteiro sai e a barra sabe.
+    for (const style of ['taskbar', 'gnome']) {
+        settings.set_string('bar-style', style);
+        await sleep(1800);
+        const b = spots();
+        move(b.middle);
+        await sleep(30);
+        move([b.middle[0] + 1, b.middle[1]]);
+        await sleep(400);
+        const inside = dock().hovered;
+        move([b.middle[0], b.y - 300]);
+        await sleep(120);
+        check(inside && !dock().hovered && peak() === 1 && !dock()._magnifier.running,
+            `ampliação: estilo ${style} não amplia, e a saída é percebida`);
+    }
+    for (const key of ['icon-size', 'position', 'bar-style', 'debug-layout'])
+        settings.reset(key);
+    global.settings.set_strv('favorite-apps', favorites);
+    iface.reset('enable-hot-corners');
+    await sleep(800);
+}
+
 /** Amostra cada quadro enquanto `action` roda: o vidro contém os ícones? */
 async function watchFrames(dock, action) {
     const stats = {frames: 0, outside: 0, lengths: new Set(), worst: 0, jump: 0};
@@ -1997,6 +2432,14 @@ async function testGlassFit(settings, {scales = [1, 1.25, 1.3333, 2], sizes = [3
 }
 
 async function run() {
+    if (GLib.getenv('ORLA_TEST_ONLY') === 'exit') {
+        await sleep(3000);
+        const scales = GLib.getenv('ORLA_TEST_SCALES')?.split(',').map(Number);
+        await testMagnifierExit(orla().stateObj.getSettings(), scales || GLib.getenv('ORLA_TEST_SHORT')
+            ? {scales, positions: ['bottom'], sizes: [49]} : {});
+        log('DONE');
+        return;
+    }
     if (GLib.getenv('ORLA_TEST_ONLY') === 'twomonitors') {
         await sleep(3000);
         await testTwoMonitors(orla().stateObj.getSettings());
@@ -2035,6 +2478,7 @@ async function run() {
     await testGlass(settings);
     await testGlassFit(settings, {scales: [1.3333], sizes: [32, 64]});
     await testGlassTransitions(settings);
+    await testMagnifierExit(settings, {positions: ['bottom'], sizes: [64]});
     if (!QUICK)
         await testAllSettings(settings);
     await testDisableEnable();

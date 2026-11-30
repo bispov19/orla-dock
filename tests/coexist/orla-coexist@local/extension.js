@@ -516,7 +516,7 @@ async function runCycles() {
     const d = dock();
     const [x, y] = d._skin.get_transformed_position();
     const [w, h] = d._skin.get_transformed_size();
-    const real = d._scheduleLeaveCheck;
+    const real = d._magnifier.wake;
     movePointer(x + w / 2, y + h / 2);
     await sleep(40);
     movePointer(x + w / 2 + 2, y + h / 2);
@@ -524,7 +524,7 @@ async function runCycles() {
     const grown = Math.max(...d.getItems().map(i => i.waveScale ?? 1));
     // Engole só o primeiro aviso (o 'leave-event'), como numa travada.
     let eaten = 0;
-    d._scheduleLeaveCheck = function () {
+    d._magnifier.wake = function () {
         if (eaten++ === 0)
             return;
         real.call(this);
@@ -533,7 +533,7 @@ async function runCycles() {
     await sleep(60);
     movePointer(global.stage.width / 2 + 5, 302);
     await sleep(900);
-    delete d._scheduleLeaveCheck;
+    delete d._magnifier.wake;
     check(grown > 1.2 && d.getItems().every(i => Math.abs((i.waveScale ?? 1) - 1) < 0.01),
         `aviso de saída perdido: a ampliação volta a 1 (chegou a ${grown.toFixed(2)})`);
 

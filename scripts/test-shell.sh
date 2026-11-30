@@ -45,13 +45,20 @@ glib-compile-schemas "$PROJECT_DIR/schemas"
 # soltos (ex.: as de outros projetos) não derrubam estes testes no meio.
 ln -s "$(command -v gnome-shell)" "$WORK/orla-test-shell"
 
+# ORLA_TEST_EXTRA="aerolights@bispov19 …": outras extensões do usuário, junto.
+EXTRA_LIST=""
+for x in ${ORLA_TEST_EXTRA:-}; do
+    ln -s "$(readlink -f "$HOME/.local/share/gnome-shell/extensions/$x")" "$WORK/data/gnome-shell/extensions/$x"
+    EXTRA_LIST="$EXTRA_LIST'$x', "
+done
+export EXTRA_LIST
 cat > "$WORK/session.sh" <<'INNER'
 #!/usr/bin/env bash
-dconf write /org/gnome/shell/enabled-extensions "['orla-dock@viniciusbispo19', 'orla-test@local']"
+dconf write /org/gnome/shell/enabled-extensions "['orla-dock@viniciusbispo19', ${EXTRA_LIST}'orla-test@local']"
 dconf write /org/gnome/shell/disable-user-extensions false
 dconf write /org/gnome/shell/welcome-dialog-last-shown-version "'999'"
 dconf write /org/gnome/shell/favorite-apps "['org.gnome.Nautilus.desktop', 'org.gnome.TextEditor.desktop', 'org.gnome.Calculator.desktop']"
-exec timeout 900 "$ORLA_SHELL" --headless --virtual-monitor ${ORLA_TEST_MONITOR:-1920x1080} ${ORLA_TEST_MONITOR2:+--virtual-monitor $ORLA_TEST_MONITOR2} --wayland --no-x11 --force-animations
+exec timeout 1500 "$ORLA_SHELL" --headless --virtual-monitor ${ORLA_TEST_MONITOR:-1920x1080} ${ORLA_TEST_MONITOR2:+--virtual-monitor $ORLA_TEST_MONITOR2} --wayland --no-x11 --force-animations
 INNER
 chmod +x "$WORK/session.sh"
 
@@ -68,7 +75,7 @@ grep -o 'ORLATEST \(PASS\|FAIL\|INFO\).*' "$WORK/shell.log" | sed 's/^ORLATEST /
 FAILS=$(grep -c 'ORLATEST FAIL' "$WORK/shell.log")
 # Avisos e erros cujo rastro passa pelos arquivos da Orla.
 # O aviso do modo debug é plantado de propósito por um teste: fica de fora.
-ORLA_WARNINGS=$(awk '/o vidro não bate com o conteúdo/ {skip=1; next} skip && /^(==|#)/ {next} {skip=0; print}' \
+ORLA_WARNINGS=$(awk '/o vidro não bate com o conteúdo|ampliação parada em/ {skip=1; next} skip && /^(==|#)/ {next} {skip=0; print}' \
     "$WORK/shell.log" | grep -c "extensions/$UUID/")
 if ! grep -q 'ORLATEST DONE' "$WORK/shell.log"; then
     echo "FAIL os testes não chegaram ao fim"
