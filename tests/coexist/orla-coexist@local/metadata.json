@@ -1,0 +1,7 @@
+{
+  "uuid": "orla-coexist@local",
+  "name": "Orla coexist test",
+  "description": "Mede a Orla Dock junto com outras extensões (só para testes).",
+  "shell-version": ["51"],
+  "url": ""
+}

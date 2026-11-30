@@ -28,13 +28,18 @@
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {releaseBlurShaders} from './lib/blur.js';
+import {Coexistence} from './lib/coexist.js';
 import {DockManager} from './lib/dockManager.js';
 import {PanelMover} from './lib/panelMover.js';
 import {WobblyWindows} from './lib/wobbly.js';
 
 export default class OrlaDockExtension extends Extension {
+    // Lido por outras extensões (docs/COEXISTENCIA.md).
+    coexist = new Coexistence();
+
     enable() {
         this._manager = new DockManager(this);
+        this.coexist.attach(this._manager);
         // Barra do GNOME embaixo quando a dock está em cima. Os "ganchos"
         // ligam os dois sem um conhecer o código do outro: a barra avisa
         // quando terminou de mover (a dock se reposiciona) e pergunta onde
@@ -63,6 +68,7 @@ export default class OrlaDockExtension extends Extension {
         this._panelMover = null;
         this._wobbly?.destroy();
         this._wobbly = null;
+        this.coexist.detach();
         this._manager?.destroy();
         this._manager = null;
         releaseBlurShaders();

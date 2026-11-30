@@ -1595,6 +1595,15 @@ function glassGeometry(dock) {
         if (item.growth === 1 && !inside(rect(item), [x, y, w, h]))
             problems.push(`item ${item.key} fora do fundo`);
     }
+    // Todos os ícones na mesma linha: com indicador ou sem, antigos ou novos.
+    for (const item of dock.getItems()) {
+        if (!item._icon || item.growth !== 1 || Math.abs((item.waveScale ?? 1) - 1) > 0.01)
+            continue;
+        const [ix, iy] = item._iconBin.get_transformed_position();
+        const cross = dock.axis.vertical ? ix - x : iy - y;
+        if (Math.abs(cross - g.iconCross) > 1)
+            problems.push(`ícone ${item.key} a ${cross.toFixed(1)} da borda, e não a ${g.iconCross}`);
+    }
     if (!inside([x, y, w, h], rect(dock._background)))
         problems.push(`fundo [${[x, y, w, h].map(Math.round)}] fora do vidro [${rect(dock._background).map(Math.round)}]`);
     const thick = dock.axis.vertical ? w : h;

@@ -293,6 +293,10 @@ O que o projeto segue das regras de revisão (e o `check.sh` confere):
 - **Menu Iniciar no lugar da App Grid:** a Orla troca, só na instância, duas funções internas do GNOME 51 (`Main.overview.show` e o `ease` da régua de estados da Visão Geral). Se uma versão futura mudar esses nomes, a opção simplesmente não pega e a App Grid normal continua (aviso no log). O gesto de três dedos para cima duas vezes termina no menu só quando o gesto acaba (a grade aparece um instante durante o gesto).
 - O Gênio usa um detalhe interno do Shell (`Main.wm._minimizing`); se ele mudar numa versão futura, a Orla volta sozinha para a animação nativa.
 
+## Convivência com a AeroLights
+
+O contrato entre as duas extensões está em [docs/COEXISTENCIA.md](docs/COEXISTENCIA.md). O teste automatizado é `./scripts/test-coexist.sh`.
+
 ## Créditos / Credits
 
 **Orla Dock** foi criada e é mantida por **Vinícius de Souza Bispo** — [github.com/bispov19](https://github.com/bispov19).
