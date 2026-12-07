@@ -68,6 +68,8 @@ Uma dock para o GNOME Shell inspirada na Dock do macOS: ampliação dos ícones 
 **Aparência e animações**
 - Cantos arredondados e transparência.
 - **Vidro da Orla:** um material próprio, no modo dinâmico (o que está atrás da dock) ou estático (imagens prontas ou sua foto). Ele se **adapta** ao brilho do fundo (os ícones ficam legíveis sobre qualquer papel de parede), tem **refração** na borda grossa e curva, **dispersão** (um arco-íris sutil onde a borda curva a luz), **reflexo** vindo de cima, **relevo** na borda (luz de um lado, sombra do outro, com direção) e **granulado** contra faixas em degradês escuros. Visuais prontos: Orla, Lente, Névoa, Noite e Seda. A prévia das preferências usa a mesma conta de cor da dock.
+- **Materiais** (aba *Desfoque*): **Vidro Orla** (o de cima), **Liquid Glass** nativo (lente na borda, realce fino, corpo transparente; neutro, claro, escuro ou personalizado), os estilos do **Aero Blur** com os mesmos valores (Padrão, Vidro, Blur simples, Acrílico, Fosco escuro, Névoa), os estilos que você salvou nele e **Seguir o Aero Blur** (padrão: com ele ativo, a dock usa o material dele, ao vivo). Passar o mouse num material mostra a prévia antes de escolher; trocar faz uma transição curta, sem piscar. Qualidade do efeito: Alta, Equilibrada ou Econômica (mais leve na placa integrada). Funciona sem o Aero Blur; com ele, os dois nunca põem vidro no mesmo lugar ([docs/AERO-BLUR.md](docs/AERO-BLUR.md)).
+- **Vidro nos menus da dock:** Menu Iniciar, menus de clique direito, pilhas de Downloads e Lixeira, prévias de janelas e rótulos seguem a dock ou têm material próprio, com prévia.
 - Temas prontos (Sistema, Cor personalizada com gradiente, Cor do papel de parede, Grafite, Nord, Catppuccin, Gruvbox, Dracula, Tokyo Night, Frost).
 - Contorno, espaçamento e preenchimento ajustáveis.
 - Ampliação em onda **suavizada a cada quadro** (os vizinhos crescem junto), com ajustes de suavidade, alcance e elevação, nas 4 posições.
@@ -239,7 +241,12 @@ journalctl -f -o cat /usr/bin/gjs
 | `lib/wobbly.js` | Janelas balançando: sinais do Mutter e o efeito de deformação |
 | `lib/wobblyMath.js` | Física das janelas balançando (malha de molas, testável fora do Shell) |
 | `lib/autohide.js` | Auto-ocultar e reserva de espaço (struts) |
-| `lib/blur.js` | Blur nativo com cantos arredondados |
+| `lib/blur.js` | O vidro: desfoque próprio, máscara e troca de material |
+| `lib/material.js` | Os materiais (Vidro Orla, Liquid Glass, estilos do Aero Blur), para o Shell e as preferências |
+| `lib/aeroGlass.js` | O shader dos estilos do Aero Blur (Liquid Glass incluído) |
+| `lib/aeroLink.js` | O Aero Blur está ativo? Lê o material dele ao vivo |
+| `lib/surfaceGlass.js` | O vidro dos menus e popups da dock |
+| `lib/diagnostics.js` | Modo debug: o framebuffer real em volta da dock |
 | `lib/stacks.js` | Stacks (grade, leque, lista) |
 | `lib/trash.js` | Lixeira |
 | `lib/windowPreviews.js` | Miniaturas ao vivo |
@@ -296,6 +303,10 @@ O que o projeto segue das regras de revisão (e o `check.sh` confere):
 ## Ampliação
 
 As regras que ela precisa manter estão em [docs/MAGNIFICACAO.md](docs/MAGNIFICACAO.md). O teste é `./scripts/test-magnification.sh`.
+
+## Aero Blur
+
+Os dois trabalham como um só, sem vidro duplo: [docs/AERO-BLUR.md](docs/AERO-BLUR.md).
 
 ## Convivência com a AeroLights
 
