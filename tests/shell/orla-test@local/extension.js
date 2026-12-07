@@ -2796,7 +2796,232 @@ async function testMaterials(settings) {
     void errors;
 }
 
+/**
+ * O texto do rótulo num material: quantos pixels têm a cor do texto e onde
+ * fica o centro deles (o rótulo mostrado direto, sem o ponteiro).
+ */
+async function tooltipText(name, item) {
+    const d = manager()._docks[0];
+    const tip = d._tooltip;
+    d._tooltipItem = item;
+    tip.remove_all_transitions();
+    tip.text = 'Thunderbird Mail';
+    tip.opacity = 255;
+    tip.show();
+    d._positionTooltip();
+    await sleep(350);
+    const [x, y] = tip.get_transformed_position();
+    const [w, h] = tip.get_transformed_size();
+    await rawShot(name, [x, y, w, h]);
+    const fg = tip.get_theme_node().get_foreground_color();
+    const pix = GdkPixbuf.Pixbuf.new_from_file(`${OUT}/${name}.png`);
+    const data = pix.get_pixels(), stride = pix.get_rowstride(), n = pix.get_n_channels();
+    // Só o miolo: os cantos arredondados mostram o papel de parede.
+    const k = pix.get_width() / w;
+    // (o padding do rótulo é 10 px: a borda do vidro, com o brilho do Liquid
+    // Glass, fica de fora)
+    const ix = Math.ceil(10 * k), iy = Math.ceil(4 * k);
+    const luma = (r, g, b) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    // O desenho do texto: "miolo" (quase a cor do texto) e "largo" (com a
+    // suavização das bordas, que muda com a cor do fundo).
+    const core = new Set(), wide = new Set();
+    let colored = 0, area = 0;
+    const back = [];
+    for (let py = iy; py < pix.get_height() - iy; py++) {
+        for (let px = ix; px < pix.get_width() - ix; px++) {
+            const o = py * stride + px * n;
+            const [r, g, b] = [data[o], data[o + 1], data[o + 2]];
+            const dist = Math.max(Math.abs(r - fg.red), Math.abs(g - fg.green), Math.abs(b - fg.blue));
+            area++;
+            if (dist < 24)
+                core.add(py * 10000 + px);
+            if (dist < 90)
+                wide.add(py * 10000 + px);
+            else
+                back.push(luma(r, g, b));
+            if (Math.max(r, g, b) - Math.min(r, g, b) > 90)
+                colored++;
+        }
+    }
+    back.sort((a, b) => a - b);
+    const contrast = Math.abs(luma(fg.red, fg.green, fg.blue) - (back[back.length >> 1] ?? 0));
+    return {core, wide, colored, area, contrast};
+}
+
+/**
+ * O nome do app no rótulo sai nítido e no lugar com QUALQUER material: o
+ * conteúdo vai por cima do vidro, fora da lente do Liquid Glass (antes, a
+ * lente entortava as letras em listras coloridas).
+ */
+/** Quanto do texto de referência falta e quanto "texto" aparece fora dele. */
+function compareText(ref, t) {
+    let missing = 0, stray = 0;
+    for (const p of ref.core)
+        missing += t.wide.has(p) ? 0 : 1;
+    for (const p of t.core)
+        stray += ref.wide.has(p) ? 0 : 1;
+    return {missing: missing / Math.max(1, ref.core.size), stray};
+}
+
+async function testTooltipText(settings) {
+    Main.overview.hide();
+    const d = () => manager()._docks[0];
+    const item = d().getItems().find(i => i.labelText);
+    if (!item) {
+        check(false, 'rótulo: há um ícone com nome');
+        return;
+    }
+    const iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    const strong = {'liquid-glass': true, 'liquid-intensity': 1, 'liquid-bezel': 40, 'liquid-thickness': 0.4,
+        'liquid-dispersion': 1};
+    // Escuro, claro e uma dock de tema claro (texto escuro: o véu clareia).
+    for (const scheme of ['prefer-dark', 'default', 'tema-claro']) {
+        iface.set_string('color-scheme', scheme === 'tema-claro' ? 'default' : scheme);
+        if (scheme === 'tema-claro') {
+            settings.set_enum('theme', 1);
+            settings.set_string('background-color', '#f4f4f6');
+            settings.set_string('blur-tint-color', '#f4f4f6');
+            settings.set_string('blur-liquid-preset', 'light');
+        }
+        settings.set_boolean('blur-enabled', false);
+        await sleep(500);
+        const ref = await tooltipText(`rotulo-${scheme}-sem-vidro`, item);
+        settings.set_boolean('blur-enabled', true);
+        const cases = [...MATERIALS.map(id => [id, id]), ['liquid', 'liquid-forte']];
+        for (const [id, label] of cases) {
+            settings.set_string('blur-material', id);
+            if (label === 'liquid-forte') {
+                settings.set_string('blur-liquid-style', JSON.stringify(strong));
+                settings.set_string('blur-liquid-preset', 'custom');
+            }
+            settings.set_string('blur-quality', 'high');
+            await sleep(450);
+            const t = await tooltipText(`rotulo-${scheme}-${label}`, item);
+            const c = compareText(ref, t);
+            log('INFO', `rótulo ${scheme} ${label}: ${d()._tooltip.get_style_class_name()}`);
+            check(ref.core.size > 50 && c.missing < 0.03 && c.stray <= 4 && t.colored < t.area * 0.02 && t.contrast > 0.3,
+                `rótulo ${scheme} ${label}: texto faltando ${(c.missing * 100).toFixed(1)}%, fora do lugar ${c.stray} px, ` +
+                `contraste ${t.contrast.toFixed(2)}, pixels coloridos ${t.colored}`);
+        }
+        // O teste enxerga o defeito: com o conteúdo DENTRO do vidro (como
+        // era), o mesmo Liquid Glass forte entorta o nome.
+        const fx = d()._tooltip.get_effect('orla-surface-glass');
+        fx._contentOnTop = false;
+        d()._tooltip.offscreen_redirect = Clutter.OffscreenRedirect.ALWAYS;
+        fx.queue_repaint();
+        const bad = await tooltipText(`rotulo-${scheme}-antigo`, item);
+        fx._contentOnTop = true;
+        d()._tooltip.offscreen_redirect = 0;
+        const b = compareText(ref, bad);
+        check(b.missing >= 0.03 || b.stray > 4 || bad.colored >= bad.area * 0.02,
+            `rótulo ${scheme}: o teste pega o defeito antigo (faltando ${(b.missing * 100).toFixed(1)}%, ` +
+            `fora do lugar ${b.stray} px, coloridos ${bad.colored})`);
+        settings.reset('blur-liquid-style');
+        settings.reset('blur-liquid-preset');
+    }
+    d()._hideTooltip();
+    for (const key of ['blur-material', 'blur-quality', 'blur-enabled', 'theme', 'background-color', 'blur-tint-color',
+        'blur-liquid-preset'])
+        settings.reset(key);
+    iface.reset('color-scheme');
+    await sleep(500);
+}
+
+/** Diferença média (0–255) entre duas capturas do mesmo tamanho. */
+function shotDiff(a, b) {
+    const pa = GdkPixbuf.Pixbuf.new_from_file(`${OUT}/${a}.png`);
+    const pb = GdkPixbuf.Pixbuf.new_from_file(`${OUT}/${b}.png`);
+    const da = pa.get_pixels(), db = pb.get_pixels();
+    const n = pa.get_n_channels(), stride = pa.get_rowstride();
+    let sum = 0, max = 0, count = 0;
+    for (let y = 0; y < pa.get_height(); y++) {
+        for (let x = 0; x < pa.get_width(); x++) {
+            const o = y * stride + x * n;
+            const d = (Math.abs(da[o] - db[o]) + Math.abs(da[o + 1] - db[o + 1]) + Math.abs(da[o + 2] - db[o + 2])) / 3;
+            sum += d;
+            max = Math.max(max, d);
+            count++;
+        }
+    }
+    return {mean: sum / Math.max(1, count), max};
+}
+
+/**
+ * A faixa colorida na borda da dock: o GNOME redesenha só o que mudou (um
+ * ícone no hover) e, fora desse trecho, o framebuffer tem o quadro anterior,
+ * com os ícones. O vidro nunca pode copiar dali.
+ */
+async function testPartialRedraw(settings) {
+    if (GLib.getenv('ORLA_TEST_SCALES'))
+        await setMonitorScale(Number(GLib.getenv('ORLA_TEST_SCALES')));
+    Main.overview.hide();
+    const d = () => manager()._docks[0];
+    settings.set_boolean('blur-enabled', true);
+    settings.set_int('icon-size', 64);
+    await sleep(1200);
+    const fx = d()._blurEffect;
+    const items = d().getItems().filter(i => i._iconBin);
+    const band = () => {
+        const [x, y] = d()._skin.get_transformed_position();
+        const [w, h] = d()._skin.get_transformed_size();
+        return [x, y, w, h];
+    };
+    const full = async () => {
+        global.stage.queue_redraw();
+        await sleep(300);
+    };
+    // Só um ícone por vez pede quadro (como no hover), várias vezes.
+    const partials = async () => {
+        for (let round = 0; round < 3; round++) {
+            for (const item of items) {
+                item._iconBin.queue_redraw();
+                await sleep(40);
+            }
+        }
+        await sleep(300);
+    };
+    for (const id of ['liquid', 'glass', 'aero-standard']) {
+        settings.set_string('blur-material', id);
+        await sleep(600);
+        await full();
+        await rawShot(`parcial-${id}-ref`, band());
+        const before = {...fx.stats};
+        await partials();
+        await rawShot(`parcial-${id}`, band());
+        const diff = shotDiff(`parcial-${id}-ref`, `parcial-${id}`);
+        const reused = fx.stats.reused - before.reused;
+        check(diff.mean < 0.6 && diff.max < 24,
+            `vidro ${id} depois de ${items.length * 3} redesenhos parciais igual ao completo ` +
+            `(diferença média ${diff.mean.toFixed(2)}, máxima ${diff.max.toFixed(0)}; ${reused} quadros reaproveitados)`);
+        // Sem a proteção (como era): o teste enxerga a faixa?
+        if (id === 'liquid') {
+            fx._clipCovers = () => true;
+            await full();
+            await partials();
+            await rawShot(`parcial-${id}-antigo`, band());
+            delete fx._clipCovers;
+            const old = shotDiff(`parcial-${id}-ref`, `parcial-${id}-antigo`);
+            log('INFO', `sem a proteção: diferença média ${old.mean.toFixed(2)}, máxima ${old.max.toFixed(0)}`);
+        }
+    }
+    for (const key of ['blur-material', 'blur-enabled', 'icon-size'])
+        settings.reset(key);
+    await sleep(600);
+}
+
 async function run() {
+    if (GLib.getenv('ORLA_TEST_ONLY') === 'partial') {
+        await sleep(3000);
+        await testPartialRedraw(orla().stateObj.getSettings());
+        log('DONE');
+        return;
+    }
+    if (GLib.getenv('ORLA_TEST_ONLY') === 'tooltip') {
+        await sleep(3000);
+        await testTooltipText(orla().stateObj.getSettings());
+        log('DONE');
+        return;
+    }
     if (GLib.getenv('ORLA_TEST_ONLY') === 'materials') {
         await sleep(3000);
         await testMaterials(orla().stateObj.getSettings());
@@ -2856,6 +3081,8 @@ async function run() {
     await testGlassTransitions(settings);
     await testMagnifierExit(settings, {positions: ['bottom'], sizes: [64]});
     await testMaterials(settings);
+    await testTooltipText(settings);
+    await testPartialRedraw(settings);
     if (!QUICK)
         await testAllSettings(settings);
     await testDisableEnable();
