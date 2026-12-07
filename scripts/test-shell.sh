@@ -57,6 +57,8 @@ cat > "$WORK/session.sh" <<'INNER'
 dconf write /org/gnome/shell/enabled-extensions "['orla-dock@viniciusbispo19', ${EXTRA_LIST}'orla-test@local']"
 dconf write /org/gnome/shell/disable-user-extensions false
 dconf write /org/gnome/shell/welcome-dialog-last-shown-version "'999'"
+[ -f "${ORLA_TEST_INI:-}" ] && dconf load /org/gnome/shell/extensions/orla-dock/ < "$ORLA_TEST_INI"
+[ -n "${ORLA_TEST_WALLPAPER:-}" ] && dconf write /org/gnome/desktop/background/picture-uri "'$ORLA_TEST_WALLPAPER'" && dconf write /org/gnome/desktop/background/picture-uri-dark "'$ORLA_TEST_WALLPAPER'"
 dconf write /org/gnome/shell/favorite-apps "['org.gnome.Nautilus.desktop', 'org.gnome.TextEditor.desktop', 'org.gnome.Calculator.desktop']"
 exec timeout 1500 "$ORLA_SHELL" --headless --virtual-monitor ${ORLA_TEST_MONITOR:-1920x1080} ${ORLA_TEST_MONITOR2:+--virtual-monitor $ORLA_TEST_MONITOR2} --wayland --no-x11 --force-animations
 INNER
@@ -65,7 +67,7 @@ chmod +x "$WORK/session.sh"
 echo "==> Iniciando o GNOME Shell de teste (pasta: $WORK)"
 env -u WAYLAND_DISPLAY -u DISPLAY \
     XDG_CONFIG_HOME="$WORK/config" XDG_DATA_HOME="$WORK/data" XDG_CACHE_HOME="$WORK/cache" \
-    ORLA_TEST_OUT="$WORK/out" ORLA_TEST_QUICK="$QUICK" ORLA_TEST_IMAGE="${ORLA_TEST_IMAGE:-}" \
+    ORLA_TEST_OUT="$WORK/out" ORLA_TEST_INI="${ORLA_TEST_INI:-}" ORLA_TEST_WALLPAPER="${ORLA_TEST_WALLPAPER:-}" ORLA_TEST_FAVS="${ORLA_TEST_FAVS:-}" ORLA_TEST_ONLY="${ORLA_TEST_ONLY:-}" ORLA_TEST_SCALES="${ORLA_TEST_SCALES:-}" ORLA_TEST_SHORT="${ORLA_TEST_SHORT:-}" ORLA_TEST_SKIPFIT="${ORLA_TEST_SKIPFIT:-}" ORLA_TEST_QUICK="$QUICK" ORLA_TEST_IMAGE="${ORLA_TEST_IMAGE:-}" \
     SHELL_DEBUG=backtrace-warnings \
     ORLA_SHELL="$WORK/orla-test-shell" dbus-run-session -- "$WORK/session.sh" > "$WORK/shell.log" 2>&1
 

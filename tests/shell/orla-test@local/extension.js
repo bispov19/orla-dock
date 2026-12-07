@@ -2431,7 +2431,122 @@ async function testGlassFit(settings, {scales = [1, 1.25, 1.3333, 2], sizes = [3
     await sleep(800);
 }
 
+// ---------- "A lista": o que aparece na dock em cada situação ----------
+
+/** Tudo o que a Orla desenha perto da dock, com lugar, tamanho e opacidade. */
+function dumpDock(tag) {
+    const d = manager()._docks[0];
+    const [sx, sy] = d._skin.get_transformed_position();
+    const [sw, sh] = d._skin.get_transformed_size();
+    const near = (x, y, w, h) => x + w > sx - 120 && x < sx + sw + 120 && y + h > sy - 160 && y < sy + sh + 40;
+    const rows = [];
+    const walk = (actor, depth, path) => {
+        if (!actor.visible)
+            return;
+        const [x, y] = actor.get_transformed_position();
+        const [w, h] = actor.get_transformed_size();
+        const name = actor.name || actor.style_class || actor.constructor.name;
+        if (near(x, y, w, h) && actor.get_paint_opacity() > 0 && (w < 6 || h < 6 || depth < 4))
+            rows.push(`${'  '.repeat(Math.min(depth, 6))}${name} @${x.toFixed(0)},${y.toFixed(0)} ${w.toFixed(0)}x${h.toFixed(0)} op${actor.get_paint_opacity()}`);
+        actor.get_children().forEach(c => walk(c, depth + 1, path));
+    };
+    walk(global.stage, 0, '');
+    log('INFO', `DUMP ${tag} skin @${sx.toFixed(0)},${sy.toFixed(0)} ${sw.toFixed(0)}x${sh.toFixed(0)}\n${rows.join('\n')}`);
+}
+
+async function testStripe(settings) {
+    void settings;
+    if (GLib.getenv('ORLA_TEST_SCALES'))
+        await setMonitorScale(Number(GLib.getenv('ORLA_TEST_SCALES')));
+    Main.overview.hide();
+    const iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    iface.set_boolean('enable-hot-corners', false);
+    if (GLib.getenv('ORLA_TEST_FAVS'))
+        global.settings.set_strv('favorite-apps', GLib.getenv('ORLA_TEST_FAVS').split(','));
+    await sleep(3000);
+    const pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    const move = p => pointer.notify_absolute_motion(GLib.get_monotonic_time(), ...p);
+    const d = () => manager()._docks[0];
+    move([global.stage.width / 2, 200]);
+    await sleep(1500);
+    dumpDock('repouso');
+    await screenshot('lista-1-repouso');
+    // Como o OneShot grava: só uma ÁREA da tela.
+    const area = async name => {
+        const [ax, ay] = d()._skin.get_transformed_position();
+        const file = Gio.File.new_for_path(`${OUT}/${name}.png`);
+        const stream = file.replace(null, false, Gio.FileCreateFlags.NONE, null);
+        await new Promise(resolve => new Shell.Screenshot().screenshot_area(Math.max(0, Math.round(ax) - 120), Math.round(ay) - 200,
+            Math.round(d()._skin.width) + 240, 270, stream, (o, r) => {
+                try {
+                    o.screenshot_area_finish(r);
+                } catch (e) {
+                    log('INFO', e.message);
+                }
+                resolve();
+            }));
+        stream.close(null);
+    };
+    await area('lista-1-area');
+    // A área tem que sair igual ao mesmo pedaço da tela inteira.
+    await screenshot('lista-1-inteira');
+    {
+        const [ax, ay] = d()._skin.get_transformed_position();
+        const scale = global.display.get_monitor_scale(0);
+        const a = GdkPixbuf.Pixbuf.new_from_file(`${OUT}/lista-1-area.png`);
+        const f = GdkPixbuf.Pixbuf.new_from_file(`${OUT}/lista-1-inteira.png`);
+        const ox = Math.round((Math.max(0, Math.round(ax) - 120)) * scale), oy = Math.round((Math.round(ay) - 200) * scale);
+        const ad = a.get_pixels(), fd = f.get_pixels();
+        let diff = 0, n = 0;
+        for (let y = 0; y < a.height; y += 3) {
+            for (let x = 0; x < a.width; x += 3) {
+                const i = y * a.rowstride + x * a.n_channels, j = (y + oy) * f.rowstride + (x + ox) * f.n_channels;
+                if (j + 2 >= fd.length)
+                    continue;
+                diff += Math.abs(ad[i] - fd[j]) + Math.abs(ad[i + 1] - fd[j + 1]) + Math.abs(ad[i + 2] - fd[j + 2]);
+                n++;
+            }
+        }
+        const mean = diff / Math.max(1, n) / 3;
+        check(mean < 6, `lista: a gravação de uma área mostra a dock igual à tela (diferença média ${mean.toFixed(1)})`);
+    }
+    const [sx, sy] = d()._skin.get_transformed_position();
+    const [sw, sh] = d()._skin.get_transformed_size();
+    for (let i = 0; i <= 60; i++) {
+        move([sx + sw * (0.05 + 0.9 * i / 60), sy + sh / 2]);
+        await sleep(25);
+    }
+    for (let i = 60; i >= 0; i--) {
+        move([sx + sw * (0.05 + 0.9 * i / 60), sy + sh / 2]);
+        await sleep(15);
+    }
+    await sleep(500);
+    await area('lista-2-area-hover');
+    dumpDock('hover');
+    await screenshot('lista-2-hover');
+    move([global.stage.width / 2, 200]);
+    await sleep(1500);
+    dumpDock('depois');
+    await screenshot('lista-3-depois');
+    const win = await openWindow();
+    await sleep(1500);
+    await screenshot('lista-4-janela');
+    win?.maximize();
+    await sleep(2000);
+    dumpDock('maximizada');
+    await screenshot('lista-5-maximizada');
+    win?.delete(global.get_current_time());
+    await sleep(1500);
+    await screenshot('lista-6-fechada');
+}
+
 async function run() {
+    if (GLib.getenv('ORLA_TEST_ONLY') === 'stripe') {
+        await testStripe(orla().stateObj.getSettings());
+        log('DONE');
+        return;
+    }
     if (GLib.getenv('ORLA_TEST_ONLY') === 'exit') {
         await sleep(3000);
         const scales = GLib.getenv('ORLA_TEST_SCALES')?.split(',').map(Number);
