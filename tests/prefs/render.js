@@ -22,6 +22,20 @@ import System from 'system';
 const [extensionDir, outDir, scheme = 'light'] = ARGV;
 // Altura da janela (capturas mais altas mostram mais da aba).
 const HEIGHT = Number(GLib.getenv('ORLA_PREFS_HEIGHT') || 0);
+const SCROLL_STEP = Number(GLib.getenv('ORLA_PREFS_SCROLL') || 0);
+let part = 0;
+
+/** A rolagem de uma aba. */
+function findScroller(widget) {
+    if (widget instanceof Gtk.ScrolledWindow)
+        return widget;
+    for (let child = widget.get_first_child(); child; child = child.get_next_sibling()) {
+        const found = findScroller(child);
+        if (found)
+            return found;
+    }
+    return null;
+}
 
 String.prototype.format = imports.format.format;
 Gio.resources_register(Gio.Resource.load(
@@ -109,9 +123,18 @@ function capture(i) {
             return;
         }
         const texture = window.get_native().get_renderer().render_texture(node, null);
-        const file = `${outDir}/${scheme}-${i + 1}.png`;
+        const file = `${outDir}/${scheme}-${i + 1}${SCROLL_STEP ? `-${part}` : ''}.png`;
         texture.save_to_png(file);
         print(`PASS aba "${page.title}" (${scheme}) → ${file}`);
+        // ORLA_PREFS_SCROLL=px: a aba inteira, em pedaços (rola e captura de novo).
+        const scroller = findScroller(page);
+        if (SCROLL_STEP && scroller && scroller.vadjustment.value + scroller.vadjustment.page_size < scroller.vadjustment.upper - 1 && part < 12) {
+            part++;
+            scroller.vadjustment.value += SCROLL_STEP;
+            after(300, () => shoot());
+            return;
+        }
+        part = 0;
         capture(i + 1);
     };
     after(700, () => shoot());

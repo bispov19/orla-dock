@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orla Dock\n"
 "Report-Msgid-Bugs-To: https://github.com/bispov19/orla-dock/issues\n"
-"POT-Creation-Date: 2026-11-24 23:30-0300\n"
+"POT-Creation-Date: 2026-12-06 23:24-0300\n"
 "PO-Revision-Date: 2026-11-12 07:11-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -18,2239 +18,2441 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: lib/appIcon.js:433
+#: lib/appIcon.js:435
 msgid "Applications"
 msgstr "Aplicativos"
 
-#: lib/appMenu.js:60 lib/start/startMenu.js:539
+#: lib/appMenu.js:62 lib/start/startMenu.js:550
 msgid "New Window"
 msgstr "Nova janela"
 
-#: lib/appMenu.js:75
+#: lib/appMenu.js:77
 msgid "Options"
 msgstr "Opções"
 
-#: lib/appMenu.js:79
+#: lib/appMenu.js:81
 msgid "Keep in Dock"
 msgstr "Manter no Dock"
 
-#: lib/appMenu.js:89
+#: lib/appMenu.js:91
 msgid "App Details"
 msgstr "Detalhes do app"
 
-#: lib/appMenu.js:95
+#: lib/appMenu.js:97
 msgid "Show All Windows"
 msgstr "Mostrar todas as janelas"
 
-#: lib/appMenu.js:96
+#: lib/appMenu.js:98
 msgid "Hide"
 msgstr "Ocultar"
 
-#: lib/appMenu.js:98
+#: lib/appMenu.js:100
 msgid "Close All Windows"
 msgstr "Fechar todas as janelas"
 
-#: lib/appMenu.js:107
+#: lib/appMenu.js:109
 msgid "Quit"
 msgstr "Encerrar"
 
-#: lib/appMenu.js:156
+#: lib/appMenu.js:158
 msgid "Turn Hiding On"
 msgstr "Ativar ocultação automática"
 
-#: lib/appMenu.js:162
+#: lib/appMenu.js:164
 msgid "Turn Magnification On"
 msgstr "Ativar ampliação"
 
-#: lib/appMenu.js:175
+#: lib/appMenu.js:177
 msgid "Position on Screen"
 msgstr "Posição na tela"
 
-#: lib/appMenu.js:177 prefs/layoutPage.js:32
+#: lib/appMenu.js:179 prefs/layoutPage.js:34
 msgid "Bottom"
 msgstr "Inferior"
 
-#: lib/appMenu.js:177 prefs/layoutPage.js:32
+#: lib/appMenu.js:179 prefs/layoutPage.js:34
 msgid "Top"
 msgstr "Superior"
 
-#: lib/appMenu.js:177 prefs/layoutPage.js:32
+#: lib/appMenu.js:179 prefs/layoutPage.js:34
 msgid "Left"
 msgstr "Esquerda"
 
-#: lib/appMenu.js:177 prefs/layoutPage.js:32
+#: lib/appMenu.js:179 prefs/layoutPage.js:34
 msgid "Right"
 msgstr "Direita"
 
-#: lib/appMenu.js:184 prefs/startMenuPage.js:285
+#: lib/appMenu.js:186 prefs/startMenuPage.js:287
 msgid "Style"
 msgstr "Estilo"
 
-#: lib/appMenu.js:194
+#: lib/appMenu.js:196
 msgid "Dock Settings…"
 msgstr "Configurações do Dock…"
 
-#: lib/glassBackdrops.js:16
+#: lib/glassBackdrops.js:18
 msgid "Tide"
 msgstr "Maré"
 
-#: lib/glassBackdrops.js:17
+#: lib/glassBackdrops.js:19
 msgid "Coral"
 msgstr "Coral"
 
-#: lib/glassBackdrops.js:18
+#: lib/glassBackdrops.js:20
 msgid "Haze"
 msgstr "Bruma"
 
-#: lib/glassBackdrops.js:19
+#: lib/glassBackdrops.js:21
 msgid "Amber"
 msgstr "Âmbar"
 
-#: lib/glassBackdrops.js:20
+#: lib/glassBackdrops.js:22
 msgid "Night sky"
 msgstr "Noturno"
 
-#: lib/mounts.js:63 lib/stacks.js:569 lib/start/startMenu.js:537
-#: lib/start/startMenu.js:559 lib/start/styles/modern.js:166 lib/trash.js:58
+#: lib/mounts.js:65 lib/stacks.js:571 lib/start/startMenu.js:548
+#: lib/start/startMenu.js:570 lib/start/styles/modern.js:168 lib/trash.js:60
 msgid "Open"
 msgstr "Abrir"
 
-#: lib/mounts.js:65
+#: lib/mounts.js:67
 msgid "Eject"
 msgstr "Ejetar"
 
-#: lib/mounts.js:67
+#: lib/mounts.js:69
 msgid "Unmount"
 msgstr "Desmontar"
 
-#: lib/mounts.js:79
+#: lib/mounts.js:81
 msgid "Could not eject the drive"
 msgstr "Não foi possível ejetar a unidade"
 
-#: lib/mounts.js:90
+#: lib/mounts.js:92
 msgid "Could not unmount the drive"
 msgstr "Não foi possível desmontar a unidade"
 
-#: lib/music/card.js:139
+#: lib/music/card.js:141
 msgid "Previous player"
 msgstr "Player anterior"
 
-#: lib/music/card.js:153
+#: lib/music/card.js:155
 msgid "Next player"
 msgstr "Próximo player"
 
 #
-#: lib/music/card.js:155
+#: lib/music/card.js:157
 msgid "More options"
 msgstr "Mais opções"
 
-#: lib/music/card.js:240 lib/music/wavebarMusicPill.js:303
+#: lib/music/card.js:242 lib/music/wavebarMusicPill.js:305
 msgid "Previous track"
 msgstr "Faixa anterior"
 
-#: lib/music/card.js:242 lib/music/wavebarMusicPill.js:305
+#: lib/music/card.js:244 lib/music/wavebarMusicPill.js:307
 msgid "Play or pause"
 msgstr "Tocar ou pausar"
 
 #
 #
-#: lib/music/card.js:244 lib/music/wavebarMusicPill.js:308
+#: lib/music/card.js:246 lib/music/wavebarMusicPill.js:310
 msgid "Next track"
 msgstr "Próxima faixa"
 
-#: lib/music/card.js:248
+#: lib/music/card.js:250
 msgid "Shuffle"
 msgstr "Aleatório"
 
-#: lib/music/card.js:251
+#: lib/music/card.js:253
 msgid "Repeat"
 msgstr "Repetir"
 
 #
-#: lib/music/card.js:510
+#: lib/music/card.js:512
 msgid "Compact mode"
 msgstr "Modo compacto"
 
-#: lib/music/card.js:510
+#: lib/music/card.js:512
 msgid "Expanded mode"
 msgstr "Modo expandido"
 
 #
-#: lib/music/card.js:512
+#: lib/music/card.js:514
 msgid "Disable music widget"
 msgstr "Desativar widget de música"
 
-#: lib/music/card.js:516 lib/start/parts.js:652 lib/start/parts.js:677
-#: lib/start/search.js:97 lib/start/styles/alphabetical.js:45
+#: lib/music/card.js:518 lib/start/parts.js:654 lib/start/parts.js:679
+#: lib/start/search.js:99 lib/start/styles/alphabetical.js:47
 msgid "Settings"
 msgstr "Configurações"
 
-#: lib/music/card.js:571
+#: lib/music/card.js:573
 msgid "Unknown title"
 msgstr "Título desconhecido"
 
-#: lib/music/card.js:576
+#: lib/music/card.js:578
 msgid "Unknown artist"
 msgstr "Artista desconhecido"
 
-#: lib/music/card.js:590
+#: lib/music/card.js:592
 msgid "Shuffle: on"
 msgstr "Aleatório: ligado"
 
-#: lib/music/card.js:590
+#: lib/music/card.js:592
 msgid "Shuffle: off"
 msgstr "Aleatório: desligado"
 
-#: lib/music/card.js:594
+#: lib/music/card.js:596
 msgid "Repeat: off"
 msgstr "Repetir: desligado"
 
-#: lib/music/card.js:594
+#: lib/music/card.js:596
 msgid "Repeat: playlist"
 msgstr "Repetir: lista"
 
-#: lib/music/card.js:594
+#: lib/music/card.js:596
 msgid "Repeat: this song"
 msgstr "Repetir: esta música"
 
-#: lib/music/card.js:664
+#: lib/music/card.js:666
 msgid "Loading lyrics…"
 msgstr "Carregando letra…"
 
-#: lib/music/card.js:664
+#: lib/music/card.js:666
 msgid "No lyrics for this song"
 msgstr "Sem letra para esta música"
 
-#: lib/music/volumeBar.js:382
+#: lib/music/volumeBar.js:384
 msgid "Unmute"
 msgstr "Ativar som"
 
-#: lib/music/volumeBar.js:382
+#: lib/music/volumeBar.js:384
 msgid "Mute"
 msgstr "Silenciar"
 
-#: lib/music/wavebarMusicPill.js:459 prefs/modulesPage.js:63
-#: prefs/musicPage.js:164
+#: lib/music/wavebarMusicPill.js:461 prefs/modulesPage.js:65
+#: prefs/musicPage.js:166
 msgid "Music"
 msgstr "Música"
 
-#: lib/panel/tray.js:424
+#: lib/panel/tray.js:426
 msgid "Manage tray"
 msgstr "Gerenciar bandeja"
 
-#: lib/panel/tray.js:424 prefs/panelOptions.js:95
+#: lib/panel/tray.js:426 prefs/panelOptions.js:97
 msgid "Tray"
 msgstr "Bandeja"
 
-#: lib/panel/tray.js:432
+#: lib/panel/tray.js:434
 msgid "Done"
 msgstr "Concluído"
 
-#: lib/panel/tray.js:432
+#: lib/panel/tray.js:434
 msgid "Manage"
 msgstr "Gerenciar"
 
-#: lib/panel/tray.js:445
+#: lib/panel/tray.js:447
 msgid "No icons in the tray"
 msgstr "Nenhum ícone na bandeja"
 
-#: lib/panel/tray.js:484
+#: lib/panel/tray.js:486
 msgid "In the tray"
 msgstr "Na bandeja"
 
-#: lib/panel/tray.js:485
+#: lib/panel/tray.js:487
 msgid "On the bar"
 msgstr "Na barra"
 
-#: lib/panel/tray.js:488
+#: lib/panel/tray.js:490
 msgid "Choices are saved"
 msgstr "As escolhas ficam salvas"
 
-#: lib/panel/tray.js:493 prefs/panelOptions.js:99
+#: lib/panel/tray.js:495 prefs/panelOptions.js:101
 msgid "Reset"
 msgstr "Redefinir"
 
-#: lib/panel/tray.js:503
+#: lib/panel/tray.js:505
 msgid "Nothing here"
 msgstr "Nada aqui"
 
-#: lib/panel/tray.js:507
+#: lib/panel/tray.js:509
 msgid "Move up"
 msgstr "Subir"
 
-#: lib/panel/tray.js:509
+#: lib/panel/tray.js:511
 msgid "Move down"
 msgstr "Descer"
 
-#: lib/panel/tray.js:512
+#: lib/panel/tray.js:514
 msgid "Show on the bar"
 msgstr "Mostrar na barra"
 
-#: lib/panel/tray.js:513
+#: lib/panel/tray.js:515
 msgid "Move to the tray"
 msgstr "Mandar para a bandeja"
 
-#: lib/stacks.js:92
+#: lib/stacks.js:94
 msgid "Could not open"
 msgstr "Não foi possível abrir"
 
-#: lib/stacks.js:175 prefs/modulesPage.js:58
+#: lib/stacks.js:177 prefs/modulesPage.js:60
 msgid "Home"
 msgstr "Pasta pessoal"
 
-#: lib/stacks.js:352 lib/stacks.js:768
+#: lib/stacks.js:354 lib/stacks.js:770
 msgid "Open in Files"
 msgstr "Abrir no Arquivos"
 
-#: lib/stacks.js:354 prefs/appearancePage.js:69 prefs/appearancePage.js:76
-#: prefs/modulesPage.js:77
+#: lib/stacks.js:356 prefs/appearancePage.js:71 prefs/appearancePage.js:78
+#: prefs/modulesPage.js:79
 msgid "Automatic"
 msgstr "Automático"
 
-#: lib/stacks.js:355 prefs/modulesPage.js:39 prefs/modulesPage.js:77
+#: lib/stacks.js:357 prefs/modulesPage.js:41 prefs/modulesPage.js:79
 msgid "Grid"
 msgstr "Grade"
 
-#: lib/stacks.js:356 prefs/modulesPage.js:77
+#: lib/stacks.js:358 prefs/modulesPage.js:79
 msgid "Fan"
 msgstr "Leque"
 
-#: lib/stacks.js:357 prefs/modulesPage.js:77
+#: lib/stacks.js:359 prefs/modulesPage.js:79
 msgid "List"
 msgstr "Lista"
 
-#: lib/stacks.js:359
+#: lib/stacks.js:361
 msgid "Sort by Date"
 msgstr "Ordenar por data"
 
-#: lib/stacks.js:360
+#: lib/stacks.js:362
 msgid "Sort by Name"
 msgstr "Ordenar por nome"
 
-#: lib/stacks.js:362
+#: lib/stacks.js:364
 msgid "Remove from Dock"
 msgstr "Remover do Dock"
 
-#: lib/stacks.js:447
+#: lib/stacks.js:449
 msgid "File copied — paste it with Ctrl+V"
 msgstr "Arquivo copiado — cole com Ctrl+V"
 
-#: lib/stacks.js:572
+#: lib/stacks.js:574
 msgid "Open With"
 msgstr "Abrir com"
 
-#: lib/stacks.js:585
+#: lib/stacks.js:587
 msgid "Show in Folder"
 msgstr "Mostrar na pasta"
 
-#: lib/stacks.js:587
+#: lib/stacks.js:589
 msgid "Copy"
 msgstr "Copiar"
 
-#: lib/stacks.js:588
+#: lib/stacks.js:590
 msgid "Move to Trash"
 msgstr "Mover para a lixeira"
 
-#: lib/stacks.js:590
+#: lib/stacks.js:592
 msgid "Properties"
 msgstr "Propriedades"
 
 #. Translators: %s is a folder name, e.g. "Open in Downloads".
-#: lib/stacks.js:791
+#: lib/stacks.js:793
 #, javascript-format
 msgid "Open in %s"
 msgstr "Abrir em %s"
 
-#: lib/stacks.js:852
+#: lib/stacks.js:855
 msgid "This folder is empty"
 msgstr "Esta pasta está vazia"
 
-#: lib/start/parts.js:250
+#: lib/start/parts.js:252
 #, javascript-format
 msgid "Page %d"
 msgstr "Página %d"
 
-#: lib/start/parts.js:470 lib/start/styles/alphabetical.js:117
+#: lib/start/parts.js:472 lib/start/styles/alphabetical.js:119
 #, javascript-format
 msgid "Apps starting with %s"
 msgstr "Apps que começam com %s"
 
-#: lib/start/parts.js:553
+#: lib/start/parts.js:555
 msgid "Continue where you left off"
 msgstr "Continuar de onde parou"
 
-#: lib/start/parts.js:628 lib/start/styles/alphabetical.js:51
+#: lib/start/parts.js:630 lib/start/styles/alphabetical.js:53
 msgid "Power Off / Log Out"
 msgstr "Desligar / Encerrar Sessão"
 
-#: lib/start/parts.js:637 lib/start/startMenu.js:578
-#: lib/start/styles/classic.js:151
+#: lib/start/parts.js:639 lib/start/startMenu.js:589
+#: lib/start/styles/classic.js:153
 msgid "Lock"
 msgstr "Bloquear"
 
-#: lib/start/parts.js:645 lib/start/startMenu.js:581
-#: lib/start/styles/classic.js:149
+#: lib/start/parts.js:647 lib/start/startMenu.js:592
+#: lib/start/styles/classic.js:151
 msgid "Suspend"
 msgstr "Suspender"
 
-#: lib/start/parts.js:670 lib/start/search.js:123
+#: lib/start/parts.js:672 lib/start/search.js:125
 msgid "Files"
 msgstr "Arquivos"
 
-#: lib/start/search.js:77
+#: lib/start/search.js:79
 msgid "Calculator"
 msgstr "Calculadora"
 
-#: lib/start/search.js:80
+#: lib/start/search.js:82
 msgid "Copy the result"
 msgstr "Copiar o resultado"
 
-#: lib/start/search.js:91
+#: lib/start/search.js:93
 msgid "Best match"
 msgstr "Melhor resultado"
 
-#: lib/start/search.js:91
+#: lib/start/search.js:93
 msgid "App"
 msgstr "App"
 
-#: lib/start/search.js:93
+#: lib/start/search.js:95
 msgid "Apps"
 msgstr "Apps"
 
-#: lib/start/search.js:106
+#: lib/start/search.js:108
 msgid "Web"
 msgstr "Web"
 
-#: lib/start/search.js:108
+#: lib/start/search.js:110
 #, javascript-format
 msgid "Search %s for “%s”"
 msgstr "Pesquisar em %s: “%s”"
 
-#: lib/start/search.js:109
+#: lib/start/search.js:111
 msgid "Opens in your browser"
 msgstr "Abre no seu navegador"
 
-#: lib/start/search.js:154
+#: lib/start/search.js:156
 msgid "Command"
 msgstr "Comando"
 
-#: lib/start/search.js:157 lib/start/search.js:163
+#: lib/start/search.js:159 lib/start/search.js:165
 msgid "Type a command to run"
 msgstr "Digite um comando para executar"
 
-#: lib/start/search.js:158
+#: lib/start/search.js:160
 msgid "Run in Background · Enter"
 msgstr "Executar em Segundo Plano · Enter"
 
-#: lib/start/search.js:164
+#: lib/start/search.js:166
 msgid "Run in Terminal · Ctrl+Enter"
 msgstr "Executar no terminal · Ctrl+Enter"
 
-#: lib/start/search.js:205
+#: lib/start/search.js:207
 #, javascript-format
 msgid "No results for “%s”"
 msgstr "Nenhum resultado para “%s”"
 
-#: lib/start/startMenu.js:525
+#: lib/start/startMenu.js:536
 msgid "No terminal found"
 msgstr "Nenhum terminal encontrado"
 
-#: lib/start/startMenu.js:530
+#: lib/start/startMenu.js:541
 msgid "Could not run the command"
 msgstr "Não foi possível executar o comando"
 
-#: lib/start/startMenu.js:549
+#: lib/start/startMenu.js:560
 msgid "Unpin"
 msgstr "Desafixar"
 
 #
-#: lib/start/startMenu.js:550
+#: lib/start/startMenu.js:561
 msgid "Pin"
 msgstr "Fixar"
 
-#: lib/start/startMenu.js:553 lib/start/startMenu.js:560
+#: lib/start/startMenu.js:564 lib/start/startMenu.js:571
 msgid "Show in Files"
 msgstr "Mostrar em Arquivos"
 
-#: lib/start/startMenu.js:579 lib/start/styles/classic.js:153
+#: lib/start/startMenu.js:590 lib/start/styles/classic.js:155
 msgid "Switch User"
 msgstr "Trocar de Usuário"
 
-#: lib/start/startMenu.js:580 lib/start/styles/classic.js:152
+#: lib/start/startMenu.js:591 lib/start/styles/classic.js:154
 msgid "Log Out"
 msgstr "Encerrar Sessão"
 
-#: lib/start/startMenu.js:582
+#: lib/start/startMenu.js:593
 msgid "Hibernate"
 msgstr "Hibernar"
 
-#: lib/start/startMenu.js:583 lib/start/styles/classic.js:150
+#: lib/start/startMenu.js:594 lib/start/styles/classic.js:152
 msgid "Restart"
 msgstr "Reiniciar"
 
-#: lib/start/startMenu.js:584
+#: lib/start/startMenu.js:595
 msgid "Power Off"
 msgstr "Desligar"
 
-#: lib/start/styles/alphabetical.js:61
+#: lib/start/styles/alphabetical.js:63
 msgid "Search apps, files and settings"
 msgstr "Pesquisar apps, arquivos e configurações"
 
-#: lib/start/styles/alphabetical.js:75 lib/start/styles/categories.js:143
-#: lib/start/styles/modern.js:42
+#: lib/start/styles/alphabetical.js:77 lib/start/styles/categories.js:145
+#: lib/start/styles/modern.js:44
 msgid "Pinned"
 msgstr "Fixados"
 
-#: lib/start/styles/base.js:75
+#: lib/start/styles/base.js:77
 msgid "Type to search apps, files and settings"
 msgstr "Digite para pesquisar apps, arquivos e configurações"
 
 #
-#: lib/start/styles/categories.js:37
+#: lib/start/styles/categories.js:39
 msgid "Internet"
 msgstr "Internet"
 
-#: lib/start/styles/categories.js:38
+#: lib/start/styles/categories.js:40
 msgid "Office"
 msgstr "Escritório"
 
 #
-#: lib/start/styles/categories.js:39
+#: lib/start/styles/categories.js:41
 msgid "Graphics"
 msgstr "Gráficos"
 
-#: lib/start/styles/categories.js:40
+#: lib/start/styles/categories.js:42
 msgid "Sound & Video"
 msgstr "Som e vídeo"
 
-#: lib/start/styles/categories.js:41
+#: lib/start/styles/categories.js:43
 msgid "Games"
 msgstr "Jogos"
 
 #
-#: lib/start/styles/categories.js:42
+#: lib/start/styles/categories.js:44
 msgid "Development"
 msgstr "Desenvolvimento"
 
-#: lib/start/styles/categories.js:43
+#: lib/start/styles/categories.js:45
 msgid "Education & Science"
 msgstr "Educação e ciência"
 
-#: lib/start/styles/categories.js:44
+#: lib/start/styles/categories.js:46
 msgid "Accessories"
 msgstr "Acessórios"
 
 #
-#: lib/start/styles/categories.js:45
+#: lib/start/styles/categories.js:47
 msgid "System"
 msgstr "Sistema"
 
 #
-#: lib/start/styles/categories.js:54 lib/start/styles/launchpad.js:44
-#: prefs/startMenuPage.js:319
+#: lib/start/styles/categories.js:56 lib/start/styles/launchpad.js:46
+#: prefs/startMenuPage.js:321
 msgid "Search"
 msgstr "Pesquisar"
 
-#: lib/start/styles/categories.js:100
+#: lib/start/styles/categories.js:102
 #, javascript-format
 msgid "Workspace %d"
 msgstr "Área de trabalho %d"
 
-#: lib/start/styles/categories.js:112
+#: lib/start/styles/categories.js:114
 msgid "New workspace"
 msgstr "Nova área de trabalho"
 
-#: lib/start/styles/categories.js:150
+#: lib/start/styles/categories.js:152
 msgid "Other"
 msgstr "Outros"
 
-#: lib/start/styles/categories.js:160
+#: lib/start/styles/categories.js:162
 #, javascript-format
 msgid "%d apps"
 msgstr "%d apps"
 
 #
-#: lib/start/styles/classic.js:67
+#: lib/start/styles/classic.js:69
 msgid "All Programs"
 msgstr "Todos os programas"
 
-#: lib/start/styles/classic.js:82 lib/start/styles/modern.js:74
+#: lib/start/styles/classic.js:84 lib/start/styles/modern.js:76
 msgid "Back"
 msgstr "Voltar"
 
-#: lib/start/styles/classic.js:90
+#: lib/start/styles/classic.js:92
 msgid "Search programs and files"
 msgstr "Pesquisar programas e arquivos"
 
-#: lib/start/styles/classic.js:122
+#: lib/start/styles/classic.js:124
 msgid "Shut Down"
 msgstr "Desligar"
 
-#: lib/start/styles/classic.js:128
+#: lib/start/styles/classic.js:130
 msgid "More power options"
 msgstr "Mais opções de energia"
 
-#: lib/start/styles/modern.js:37
+#: lib/start/styles/modern.js:39
 msgid "Type an app, file, setting or a calculation"
 msgstr "Digite um app, arquivo, configuração ou uma conta"
 
-#: lib/start/styles/modern.js:42 lib/start/styles/modern.js:75
+#: lib/start/styles/modern.js:44 lib/start/styles/modern.js:77
 msgid "All apps"
 msgstr "Todos os apps"
 
-#: lib/start/styles/modern.js:50
+#: lib/start/styles/modern.js:52
 msgid "Right-click an app and choose “Pin” to see it here"
 msgstr "Clique com o botão direito num app e escolha “Fixar” para vê-lo aqui"
 
-#: lib/start/styles/modern.js:77
+#: lib/start/styles/modern.js:79
 msgid "Switch between list and grid"
 msgstr "Alternar entre lista e grade"
 
-#: lib/start/styles/modern.js:159 prefs/startMenuPage.js:313
+#: lib/start/styles/modern.js:161 prefs/startMenuPage.js:315
 msgid "Recent apps"
 msgstr "Apps recentes"
 
-#: lib/start/widgets.js:151
+#: lib/start/widgets.js:153
 msgid "Just now"
 msgstr "Agora mesmo"
 
-#: lib/start/widgets.js:158
+#: lib/start/widgets.js:160
 msgid "Yesterday"
 msgstr "Ontem"
 
-#: lib/styles.js:46 prefs/stylesPage.js:123
+#: lib/styles.js:48 prefs/stylesPage.js:125
 msgid "Dock (macOS)"
 msgstr "Dock (macOS)"
 
-#: lib/styles.js:47
+#: lib/styles.js:49
 msgid "Floating, centred, with icon magnification"
 msgstr "Flutuante, centralizado, com ampliação dos ícones"
 
-#: lib/styles.js:88 prefs/stylesPage.js:112
+#: lib/styles.js:90 prefs/stylesPage.js:114
 msgid "Taskbar (Windows 10)"
 msgstr "Barra de tarefas (Windows 10)"
 
-#: lib/styles.js:89
+#: lib/styles.js:91
 msgid "Edge to edge, icons on the left, clock and date at the end"
 msgstr "De ponta a ponta, ícones à esquerda, relógio e data no fim"
 
-#: lib/styles.js:130
+#: lib/styles.js:132
 msgid "Dock (GNOME)"
 msgstr "Dock (GNOME)"
 
-#: lib/styles.js:131
+#: lib/styles.js:133
 msgid "Floating like the GNOME dash, no magnification, applications button at the end"
 msgstr "Flutuante como a Dash do GNOME, sem ampliação, botão de aplicativos no fim"
 
-#: lib/trash.js:60 lib/trash.js:110
+#: lib/trash.js:62 lib/trash.js:112
 msgid "Empty Trash"
 msgstr "Esvaziar Lixeira"
 
-#: lib/trash.js:67 prefs/behaviorPage.js:61 prefs/modulesPage.js:66
+#: lib/trash.js:69 prefs/behaviorPage.js:63 prefs/modulesPage.js:68
 msgid "Trash"
 msgstr "Lixeira"
 
-#: lib/trash.js:105
+#: lib/trash.js:107
 msgid "Empty all items from Trash?"
 msgstr "Esvaziar todos os itens da Lixeira?"
 
-#: lib/trash.js:106
+#: lib/trash.js:108
 msgid "All items in the Trash will be permanently deleted."
 msgstr "Todos os itens da Lixeira serão apagados permanentemente."
 
-#: lib/trash.js:108 prefs/widgets.js:342
+#: lib/trash.js:110 prefs/widgets.js:344
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: lib/trash.js:128
+#: lib/trash.js:130
 msgid "Could not empty the Trash"
 msgstr "Não foi possível esvaziar a Lixeira"
 
-#: lib/trash.js:179
+#: lib/trash.js:181
 msgid "Could not move to Trash"
 msgstr "Não foi possível mover para a Lixeira"
 
-#: lib/windowPreviews.js:131
+#: lib/windowPreviews.js:134
 msgid "Close"
 msgstr "Fechar"
 
-#: prefs/aboutPage.js:75
+#: prefs/aboutPage.js:77
 #, javascript-format
 msgid "Version %s"
 msgstr "Versão %s"
 
-#: prefs/aboutPage.js:91
+#: prefs/aboutPage.js:93
 msgid "About"
 msgstr "Sobre"
 
-#: prefs/aboutPage.js:102
+#: prefs/aboutPage.js:104
 msgid "Links"
 msgstr "Links"
 
-#: prefs/aboutPage.js:105
+#: prefs/aboutPage.js:107
 msgid "GitHub repository"
 msgstr "Repositório no GitHub"
 
-#: prefs/aboutPage.js:110
+#: prefs/aboutPage.js:112
 msgid "Credits"
 msgstr "Créditos"
 
-#: prefs/aboutPage.js:118
+#: prefs/aboutPage.js:120
 msgid "Features"
 msgstr "Recursos"
 
-#: prefs/aboutPage.js:124
+#: prefs/aboutPage.js:126
 msgid "Notice"
 msgstr "Aviso"
 
-#: prefs/aboutPage.js:125
+#: prefs/aboutPage.js:127
 msgid "Orla Dock is an independent, open source project."
 msgstr "Orla Dock é um projeto independente e de código aberto."
 
-#: prefs/appearancePage.js:19
+#: prefs/appearancePage.js:21
 msgid "Appearance"
 msgstr "Aparência"
 
-#: prefs/appearancePage.js:24 prefs/appearancePage.js:46 prefs/blurPage.js:184
-#: prefs/startMenuPage.js:304
+#: prefs/appearancePage.js:26 prefs/appearancePage.js:48 prefs/blurPage.js:198
+#: prefs/startMenuPage.js:306
 msgid "Background"
 msgstr "Fundo"
 
-#: prefs/appearancePage.js:25
+#: prefs/appearancePage.js:27
 msgid "Theme"
 msgstr "Tema"
 
-#: prefs/appearancePage.js:26
+#: prefs/appearancePage.js:28
 msgid "System (light or dark)"
 msgstr "Sistema (claro ou escuro)"
 
-#: prefs/appearancePage.js:26
+#: prefs/appearancePage.js:28
 msgid "Custom colour"
 msgstr "Cor personalizada"
 
-#: prefs/appearancePage.js:26
+#: prefs/appearancePage.js:28
 msgid "Wallpaper colour"
 msgstr "Cor do papel de parede"
 
-#: prefs/appearancePage.js:27
+#: prefs/appearancePage.js:29
 msgid "Graphite"
 msgstr "Grafite"
 
-#: prefs/appearancePage.js:28
+#: prefs/appearancePage.js:30
 msgid "A ready palette, or your own colours"
 msgstr "Uma paleta pronta, ou as suas próprias cores"
 
-#: prefs/appearancePage.js:30 prefs/appearancePage.js:88
+#: prefs/appearancePage.js:32 prefs/appearancePage.js:90
 msgid "Colour"
 msgstr "Cor"
 
-#: prefs/appearancePage.js:31
+#: prefs/appearancePage.js:33
 msgid "Gradient"
 msgstr "Gradiente"
 
-#: prefs/appearancePage.js:31
+#: prefs/appearancePage.js:33
 msgid "Blend into a second colour"
 msgstr "Misturar com uma segunda cor"
 
-#: prefs/appearancePage.js:34
+#: prefs/appearancePage.js:36
 msgid "Second colour"
 msgstr "Segunda cor"
 
-#: prefs/appearancePage.js:35
+#: prefs/appearancePage.js:37
 msgid "Direction"
 msgstr "Direção"
 
-#: prefs/appearancePage.js:35
+#: prefs/appearancePage.js:37
 msgid "Vertical"
 msgstr "Vertical"
 
-#: prefs/appearancePage.js:35
+#: prefs/appearancePage.js:37
 msgid "Horizontal"
 msgstr "Horizontal"
 
-#: prefs/appearancePage.js:41 prefs/appearancePage.js:89
-#: prefs/startMenuPage.js:305
+#: prefs/appearancePage.js:43 prefs/appearancePage.js:91
+#: prefs/materialPrefs.js:248 prefs/startMenuPage.js:307
 msgid "Opacity"
 msgstr "Opacidade"
 
-#: prefs/appearancePage.js:48
+#: prefs/appearancePage.js:50
 msgid "Blur is on"
 msgstr "O desfoque está ligado"
 
-#: prefs/appearancePage.js:49
+#: prefs/appearancePage.js:51
 msgid "The Dock is made of glass now. Its look is set on the Blur page"
 msgstr "Agora o Dock é de vidro. O visual dele é ajustado na aba Desfoque"
 
-#: prefs/appearancePage.js:55
+#: prefs/appearancePage.js:57
 msgid "Shape"
 msgstr "Forma"
 
-#: prefs/appearancePage.js:56
+#: prefs/appearancePage.js:58
 msgid "Corner radius"
 msgstr "Arredondamento dos cantos"
 
-#: prefs/appearancePage.js:57 prefs/appearancePage.js:67
+#: prefs/appearancePage.js:59 prefs/appearancePage.js:69
 msgid "Square"
 msgstr "Reto"
 
-#: prefs/appearancePage.js:57
+#: prefs/appearancePage.js:59
 msgid "Round"
 msgstr "Redondo"
 
-#: prefs/appearancePage.js:58
+#: prefs/appearancePage.js:60
 msgid "Outline"
 msgstr "Contorno"
 
-#: prefs/appearancePage.js:58
+#: prefs/appearancePage.js:60
 msgid "Line around the Dock, 0 hides it"
 msgstr "Linha em volta do Dock; 0 esconde"
 
-#: prefs/appearancePage.js:59
+#: prefs/appearancePage.js:61
 msgid "Outline colour"
 msgstr "Cor do contorno"
 
-#: prefs/appearancePage.js:60
+#: prefs/appearancePage.js:62
 msgid "Outline opacity"
 msgstr "Opacidade do contorno"
 
-#: prefs/appearancePage.js:64
+#: prefs/appearancePage.js:66
 msgid "Running apps"
 msgstr "Apps abertos"
 
-#: prefs/appearancePage.js:65
+#: prefs/appearancePage.js:67
 msgid "Show indicators for open applications"
 msgstr "Mostrar indicadores para aplicativos abertos"
 
-#: prefs/appearancePage.js:66
+#: prefs/appearancePage.js:68
 msgid "Indicator style"
 msgstr "Estilo do indicador"
 
-#: prefs/appearancePage.js:67
+#: prefs/appearancePage.js:69
 msgid "Dot"
 msgstr "Ponto"
 
-#: prefs/appearancePage.js:67
+#: prefs/appearancePage.js:69
 msgid "Dash"
 msgstr "Traço"
 
-#: prefs/appearancePage.js:67
+#: prefs/appearancePage.js:69
 msgid "Line"
 msgstr "Linha"
 
-#: prefs/appearancePage.js:67
+#: prefs/appearancePage.js:69
 msgid "One dot per window"
 msgstr "Um ponto por janela"
 
-#: prefs/appearancePage.js:68
+#: prefs/appearancePage.js:70
 msgid "Indicator colour"
 msgstr "Cor do indicador"
 
-#: prefs/appearancePage.js:69 prefs/appearancePage.js:76
+#: prefs/appearancePage.js:71 prefs/appearancePage.js:78
 msgid "System accent"
 msgstr "Cor de destaque do sistema"
 
-#: prefs/appearancePage.js:69 prefs/appearancePage.js:76
-#: prefs/startMenuPage.js:238 prefs/wobblyGroup.js:69
+#: prefs/appearancePage.js:71 prefs/appearancePage.js:78
+#: prefs/materialPrefs.js:263 prefs/startMenuPage.js:240
+#: prefs/wobblyGroup.js:71
 msgid "Custom"
 msgstr "Personalizada"
 
-#: prefs/appearancePage.js:70
+#: prefs/appearancePage.js:72
 msgid "Custom indicator colour"
 msgstr "Cor personalizada do indicador"
 
-#: prefs/appearancePage.js:73
+#: prefs/appearancePage.js:75
 msgid "Indicator size"
 msgstr "Tamanho do indicador"
 
-#: prefs/appearancePage.js:74
+#: prefs/appearancePage.js:76
 msgid "Indicator glow"
 msgstr "Brilho do indicador"
 
-#: prefs/appearancePage.js:75
+#: prefs/appearancePage.js:77
 msgid "Notification badge colour"
 msgstr "Cor dos contadores de notificação"
 
-#: prefs/appearancePage.js:77
+#: prefs/appearancePage.js:79
 msgid "Custom badge colour"
 msgstr "Cor personalizada dos contadores"
 
-#: prefs/appearancePage.js:80
+#: prefs/appearancePage.js:82
 msgid "Label and preview opacity"
 msgstr "Opacidade dos rótulos e miniaturas"
 
-#: prefs/appearancePage.js:84
+#: prefs/appearancePage.js:86
 msgid "Separators"
 msgstr "Separadores"
 
-#: prefs/appearancePage.js:85
+#: prefs/appearancePage.js:87
 msgid "Thickness"
 msgstr "Espessura"
 
-#: prefs/appearancePage.js:85
+#: prefs/appearancePage.js:87
 msgid "0 hides the separators"
 msgstr "0 esconde os separadores"
 
-#: prefs/appearancePage.js:86
+#: prefs/appearancePage.js:88
 msgid "Length"
 msgstr "Comprimento"
 
-#: prefs/appearancePage.js:86
+#: prefs/appearancePage.js:88
 msgid "Share of the icon height"
 msgstr "Proporção da altura do ícone"
 
 #. Translators: título de aba; curto, porque as abas dividem a largura.
-#: prefs/behaviorPage.js:18
+#: prefs/behaviorPage.js:20
 msgctxt "preferences tab"
 msgid "Behavior"
 msgstr "Interação"
 
-#: prefs/behaviorPage.js:22
+#: prefs/behaviorPage.js:24
 msgid "Auto-hide"
 msgstr "Ocultar automaticamente"
 
-#: prefs/behaviorPage.js:22
+#: prefs/behaviorPage.js:24
 msgid "When the Dock steps out of the way"
 msgstr "Quando o Dock sai do caminho"
 
-#: prefs/behaviorPage.js:23
+#: prefs/behaviorPage.js:25
 msgid "Automatically hide and show the Dock"
 msgstr "Ocultar e mostrar o Dock automaticamente"
 
-#: prefs/behaviorPage.js:25
+#: prefs/behaviorPage.js:27
 msgid "Shortcut to turn hiding on or off"
 msgstr "Atalho para ligar ou desligar a ocultação"
 
-#: prefs/behaviorPage.js:28
+#: prefs/behaviorPage.js:30
 msgid "Animations"
 msgstr "Animações"
 
-#: prefs/behaviorPage.js:29
+#: prefs/behaviorPage.js:31
 msgid "Minimize windows using"
 msgstr "Minimizar janelas usando"
 
-#: prefs/behaviorPage.js:30
+#: prefs/behaviorPage.js:32
 msgid "Genie effect"
 msgstr "Efeito Gênio"
 
-#: prefs/behaviorPage.js:30
+#: prefs/behaviorPage.js:32
 msgid "Scale effect"
 msgstr "Efeito Escala"
 
-#: prefs/behaviorPage.js:34
+#: prefs/behaviorPage.js:36
 msgid "Minimize duration"
 msgstr "Duração do minimizar"
 
-#: prefs/behaviorPage.js:35
+#: prefs/behaviorPage.js:37
 msgid "How long minimizing and restoring a window takes"
 msgstr "Quanto tempo leva para minimizar e restaurar uma janela"
 
-#: prefs/behaviorPage.js:39
+#: prefs/behaviorPage.js:41
 msgid "Animate opening applications"
 msgstr "Animar abertura de aplicativos"
 
-#: prefs/behaviorPage.js:40
+#: prefs/behaviorPage.js:42
 msgid "Bounce when an application needs attention"
 msgstr "Quicar quando um aplicativo pedir atenção"
 
-#: prefs/behaviorPage.js:44
+#: prefs/behaviorPage.js:46
 msgid "Windows"
 msgstr "Janelas"
 
-#: prefs/behaviorPage.js:45
+#: prefs/behaviorPage.js:47
 msgid "Minimize windows into application icon"
 msgstr "Minimizar janelas no ícone do aplicativo"
 
-#: prefs/behaviorPage.js:46
+#: prefs/behaviorPage.js:48
 msgid "When off, minimized windows go next to the Downloads folder and the Trash"
 msgstr "Quando desligado, as janelas minimizadas vão para o lado da pasta Downloads e da Lixeira"
 
-#: prefs/behaviorPage.js:47
+#: prefs/behaviorPage.js:49
 msgid "Show window previews on hover"
 msgstr "Mostrar miniaturas das janelas ao passar o mouse"
 
-#: prefs/behaviorPage.js:48
+#: prefs/behaviorPage.js:50
 msgid "Show notification badges and progress"
 msgstr "Mostrar contadores de notificação e progresso"
 
-#: prefs/behaviorPage.js:49
+#: prefs/behaviorPage.js:51
 msgid "Each app shows how many notifications it has waiting, even when pinned and closed"
 msgstr "Cada app mostra quantas notificações tem esperando, mesmo fixado e fechado"
 
-#: prefs/behaviorPage.js:51
+#: prefs/behaviorPage.js:53
 msgid "Apps on the Dock"
 msgstr "Apps no Dock"
 
-#: prefs/behaviorPage.js:52
+#: prefs/behaviorPage.js:54
 msgid "Show suggested and recent apps in Dock"
 msgstr "Mostrar aplicativos sugeridos e recentes no Dock"
 
-#: prefs/behaviorPage.js:53
+#: prefs/behaviorPage.js:55
 msgid "Closed apps stay in the Dock for a while, like on macOS"
 msgstr "Apps fechados continuam no Dock por um tempo, como no macOS"
 
-#: prefs/behaviorPage.js:54
+#: prefs/behaviorPage.js:56
 msgid "Hide the GNOME dash in the Activities overview"
 msgstr "Ocultar o dash do GNOME na Visão geral de atividades"
 
-#: prefs/behaviorPage.js:57
+#: prefs/behaviorPage.js:59
 msgid "Calendar and Trash icons"
 msgstr "Ícones do Calendário e da Lixeira"
 
-#: prefs/behaviorPage.js:58
+#: prefs/behaviorPage.js:60
 msgid "Choose whether they follow the current icon theme or use the Dock's own look"
 msgstr "Escolha se eles acompanham o tema de ícones atual ou usam o visual da própria Dock"
 
-#: prefs/behaviorPage.js:59
+#: prefs/behaviorPage.js:61
 msgid "Calendar"
 msgstr "Calendário"
 
-#: prefs/behaviorPage.js:60 prefs/behaviorPage.js:62
+#: prefs/behaviorPage.js:62 prefs/behaviorPage.js:64
 msgid "Follow the icon theme"
 msgstr "Seguir o tema de ícones"
 
-#: prefs/behaviorPage.js:60
+#: prefs/behaviorPage.js:62
 msgid "Today's date (Dock look)"
 msgstr "Data de hoje (visual da Dock)"
 
-#: prefs/behaviorPage.js:62
+#: prefs/behaviorPage.js:64
 msgid "Dock's own trash"
 msgstr "Lixeira da Dock"
 
-#: prefs/behaviorPage.js:65
+#: prefs/behaviorPage.js:67
 msgid "Hidden windows"
 msgstr "Janelas ocultas"
 
-#: prefs/behaviorPage.js:66
+#: prefs/behaviorPage.js:68
 msgid "Some apps show on-screen notices (like a Caps Lock indicator) as regular windows, which makes an extra icon pop up on the Dock. Windows whose class matches one of these patterns are left out of the Dock. Separate patterns with commas; * matches any text."
 msgstr "Alguns apps mostram avisos na tela (como um indicador de Caps Lock) como janelas comuns, o que faz um ícone extra aparecer no Dock. Janelas cuja classe corresponde a um destes padrões ficam de fora do Dock. Separe os padrões com vírgulas; * corresponde a qualquer texto."
 
-#: prefs/behaviorPage.js:73
+#: prefs/behaviorPage.js:75
 msgid "Window classes to hide"
 msgstr "Classes de janela a ocultar"
 
-#: prefs/blurPage.js:30
+#: prefs/blurPage.js:33
 msgid "Orla"
 msgstr "Orla"
 
-#: prefs/blurPage.js:35 prefs/blurPage.js:240
+#: prefs/blurPage.js:38 prefs/blurPage.js:268
 msgid "Lens"
 msgstr "Lente"
 
-#: prefs/blurPage.js:40
+#: prefs/blurPage.js:43 prefs/materialPrefs.js:36
 msgid "Mist"
 msgstr "Névoa"
 
-#: prefs/blurPage.js:45
+#: prefs/blurPage.js:48
 msgid "Night"
 msgstr "Noite"
 
-#: prefs/blurPage.js:50
+#: prefs/blurPage.js:53
 msgid "Silk"
 msgstr "Seda"
 
-#: prefs/blurPage.js:65
+#: prefs/blurPage.js:68
 msgid "Glass source"
 msgstr "De onde vem o vidro"
 
-#: prefs/blurPage.js:68
+#: prefs/blurPage.js:71
 msgid "Dynamic"
 msgstr "Dinâmico"
 
-#: prefs/blurPage.js:69
+#: prefs/blurPage.js:72
 msgid "Static"
 msgstr "Estático"
 
-#: prefs/blurPage.js:72
+#: prefs/blurPage.js:75
 msgid "Follows windows and wallpaper behind the Dock in real time"
 msgstr "Acompanha as janelas e o papel de parede atrás do Dock em tempo real"
 
-#: prefs/blurPage.js:73
+#: prefs/blurPage.js:76
 msgid "A fixed image behind the glass — lighter on the graphics card"
 msgstr "Uma imagem fixa atrás do vidro — mais leve para a placa de vídeo"
 
-#: prefs/blurPage.js:132
+#: prefs/blurPage.js:135
 msgid "Your photo"
 msgstr "Sua foto"
 
-#: prefs/blurPage.js:134 prefs/widgets.js:195
+#: prefs/blurPage.js:137 prefs/widgets.js:197
 msgid "Images"
 msgstr "Imagens"
 
-#: prefs/blurPage.js:138 prefs/widgets.js:199
+#: prefs/blurPage.js:141 prefs/widgets.js:201
 msgid "Choose an image"
 msgstr "Escolha uma imagem"
 
-#: prefs/blurPage.js:169 prefs/blurPage.js:233
+#: prefs/blurPage.js:172 prefs/blurPage.js:261 prefs/materialPrefs.js:243
 msgid "Blur"
 msgstr "Desfoque"
 
-#: prefs/blurPage.js:176
+#: prefs/blurPage.js:190
 msgid "Blur material"
 msgstr "Material de desfoque"
 
-#: prefs/blurPage.js:176
+#: prefs/blurPage.js:190
 msgid "Frosted glass behind the Dock"
 msgstr "Vidro fosco atrás do Dock"
 
-#: prefs/blurPage.js:184
+#: prefs/blurPage.js:198
 msgid "The image the static glass is made from"
 msgstr "A imagem de onde o vidro estático é feito"
 
-#: prefs/blurPage.js:190
+#: prefs/blurPage.js:218 prefs/materialPrefs.js:32
 msgid "Glass"
 msgstr "Vidro"
 
-#: prefs/blurPage.js:190
+#: prefs/blurPage.js:218
 msgid "Start from a look, then fine-tune"
 msgstr "Comece por um visual e depois ajuste"
 
-#: prefs/blurPage.js:223
+#: prefs/blurPage.js:251
 msgid "Tone"
 msgstr "Tom"
 
-#: prefs/blurPage.js:224
+#: prefs/blurPage.js:252
 msgid "The glass keeps this brightness over any background"
 msgstr "O vidro mantém este brilho sobre qualquer fundo"
 
-#: prefs/blurPage.js:225
+#: prefs/blurPage.js:253 prefs/materialPrefs.js:263
 msgid "Dark"
 msgstr "Escuro"
 
-#: prefs/blurPage.js:225
+#: prefs/blurPage.js:253 prefs/materialPrefs.js:263
 msgid "Light"
 msgstr "Claro"
 
-#: prefs/blurPage.js:226
+#: prefs/blurPage.js:254
 msgid "Adaptive"
 msgstr "Adaptação"
 
-#: prefs/blurPage.js:227
+#: prefs/blurPage.js:255
 msgid "How much bright and dark backgrounds are evened out"
 msgstr "Quanto os fundos claros e escuros são equilibrados"
 
-#: prefs/blurPage.js:228 prefs/blurPage.js:244 prefs/blurPage.js:246
-#: prefs/blurPage.js:253 prefs/blurPage.js:256 prefs/blurPage.js:260
-#: prefs/layoutPage.js:128 prefs/widgets.js:290
+#: prefs/blurPage.js:256 prefs/blurPage.js:272 prefs/blurPage.js:274
+#: prefs/blurPage.js:281 prefs/blurPage.js:284 prefs/blurPage.js:288
+#: prefs/layoutPage.js:130 prefs/widgets.js:292
 msgid "Off"
 msgstr "Não"
 
-#: prefs/blurPage.js:228
+#: prefs/blurPage.js:256
 msgid "Full"
 msgstr "Total"
 
-#: prefs/blurPage.js:229
+#: prefs/blurPage.js:257
 msgid "Glass colour"
 msgstr "Cor do vidro"
 
-#: prefs/blurPage.js:230
+#: prefs/blurPage.js:258
 msgid "Its hue colours the glass; the brightness comes from the background"
 msgstr "A matiz dela colore o vidro; o brilho vem do fundo"
 
-#: prefs/blurPage.js:231
+#: prefs/blurPage.js:259
 msgid "Colour strength"
 msgstr "Força da cor"
 
-#: prefs/blurPage.js:231
+#: prefs/blurPage.js:259
 msgid "How much of the colour shows"
 msgstr "Quanto da cor aparece"
 
-#: prefs/blurPage.js:233
+#: prefs/blurPage.js:261
 msgid "How soft the background becomes"
 msgstr "Quão suave o fundo fica"
 
-#: prefs/blurPage.js:235
+#: prefs/blurPage.js:263 prefs/materialPrefs.js:244
 msgid "Vibrancy"
 msgstr "Vibração"
 
-#: prefs/blurPage.js:235
+#: prefs/blurPage.js:263
 msgid "Colour saturation seen through the glass"
 msgstr "Saturação das cores vistas através do vidro"
 
-#: prefs/blurPage.js:241
+#: prefs/blurPage.js:269
 msgid "The thick, curved edge of the glass bends what is behind it — visible on the Dock itself"
 msgstr "A borda grossa e curva do vidro dobra o que está atrás — aparece na própria Dock"
 
-#: prefs/blurPage.js:243
+#: prefs/blurPage.js:271 prefs/materialPrefs.js:237
 msgid "Refraction"
 msgstr "Refração"
 
-#: prefs/blurPage.js:243
+#: prefs/blurPage.js:271
 msgid "How much the edge bends the background"
 msgstr "Quanto a borda curva o fundo"
 
-#: prefs/blurPage.js:244 prefs/blurPage.js:246 prefs/blurPage.js:253
-#: prefs/blurPage.js:256 prefs/wobblyGroup.js:69
+#: prefs/blurPage.js:272 prefs/blurPage.js:274 prefs/blurPage.js:281
+#: prefs/blurPage.js:284 prefs/wobblyGroup.js:71
 msgid "Strong"
 msgstr "Forte"
 
-#: prefs/blurPage.js:245
+#: prefs/blurPage.js:273
 msgid "Dispersion"
 msgstr "Dispersão"
 
-#: prefs/blurPage.js:245
+#: prefs/blurPage.js:273
 msgid "A faint rainbow where the edge bends light"
 msgstr "Um arco-íris sutil onde a borda curva a luz"
 
-#: prefs/blurPage.js:250
+#: prefs/blurPage.js:278
 msgid "Lighting"
 msgstr "Luz"
 
-#: prefs/blurPage.js:250
+#: prefs/blurPage.js:278
 msgid "How light falls on the glass"
 msgstr "Como a luz bate no vidro"
 
-#: prefs/blurPage.js:252
+#: prefs/blurPage.js:280
 msgid "Sheen"
 msgstr "Reflexo"
 
-#: prefs/blurPage.js:252
+#: prefs/blurPage.js:280
 msgid "A soft reflection coming from the top"
 msgstr "Um reflexo suave vindo de cima"
 
-#: prefs/blurPage.js:254
+#: prefs/blurPage.js:282
 msgid "Edge relief"
 msgstr "Relevo da borda"
 
-#: prefs/blurPage.js:255
+#: prefs/blurPage.js:283
 msgid "Light on one side of the rim, a thin shadow on the other"
 msgstr "Luz de um lado da borda, uma sombra fina do outro"
 
-#: prefs/blurPage.js:257
+#: prefs/blurPage.js:285
 msgid "Light direction"
 msgstr "Direção da luz"
 
-#: prefs/blurPage.js:257
+#: prefs/blurPage.js:285
 msgid "Where the light falls from"
 msgstr "De onde vem a luz"
 
-#: prefs/blurPage.js:259
+#: prefs/blurPage.js:287
 msgid "Grain"
 msgstr "Granulado"
 
-#: prefs/blurPage.js:259
+#: prefs/blurPage.js:287
 msgid "Barely visible texture that keeps dark gradients smooth"
 msgstr "Textura quase invisível que deixa os degradês escuros suaves"
 
-#: prefs/blurPage.js:260
+#: prefs/blurPage.js:288
 msgid "Visible"
 msgstr "Visível"
 
-#: prefs/downloadsIcon.js:102
+#: prefs/downloadsIcon.js:104
 msgid "Folder with files"
 msgstr "Pasta com arquivos"
 
-#: prefs/downloadsIcon.js:102
+#: prefs/downloadsIcon.js:104
 msgid "Folder with download arrow"
 msgstr "Pasta com seta de download"
 
-#: prefs/downloadsIcon.js:104
+#: prefs/downloadsIcon.js:106
 msgid "The newest files pile up on the icon"
 msgstr "Os arquivos mais recentes se empilham no ícone"
 
-#: prefs/downloadsIcon.js:105
+#: prefs/downloadsIcon.js:107
 msgid "A clean folder with a download arrow"
 msgstr "Uma pasta limpa com uma seta de download"
 
-#: prefs.js:43
+#: prefs.js:45
 msgid "An elegant, fluid dock for GNOME Shell, inspired by the macOS Dock."
 msgstr "Uma dock elegante e fluida para o GNOME Shell, inspirada na Dock do macOS."
 
-#: prefs.js:49
+#: prefs.js:51
 msgid "Web Developer · Author and maintainer"
 msgstr "Web Developer · Autor e mantenedor"
 
-#: prefs.js:52
+#: prefs.js:54
 msgid "Wave magnification"
 msgstr "Ampliação em onda"
 
-#: prefs.js:53
+#: prefs.js:55
 msgid "Three styles: macOS, Windows 10 and GNOME"
 msgstr "Três estilos: macOS, Windows 10 e GNOME"
 
-#: prefs.js:54
+#: prefs.js:56
 msgid "Start Menu in five styles"
 msgstr "Menu Iniciar em cinco estilos"
 
-#: prefs.js:55
+#: prefs.js:57
 msgid "Glass blur"
 msgstr "Vidro com desfoque"
 
-#: prefs.js:56
+#: prefs.js:58
 msgid "Fan, grid and list stacks"
 msgstr "Pilhas em leque, grade e lista"
 
-#: prefs.js:57
+#: prefs.js:59
 msgid "Genie minimize effect"
 msgstr "Efeito Gênio ao minimizar"
 
-#: prefs.js:58 prefs/wobblyGroup.js:44
+#: prefs.js:60 prefs/wobblyGroup.js:46
 msgid "Wobbly windows"
 msgstr "Janelas balançando"
 
-#: prefs.js:59
+#: prefs.js:61
 msgid "Live window previews"
 msgstr "Miniaturas ao vivo das janelas"
 
-#: prefs.js:60
+#: prefs.js:62
 msgid "Notification badges"
 msgstr "Contadores de notificação"
 
-#: prefs.js:61
+#: prefs.js:63
 msgid "Touches the edge with a maximized window"
 msgstr "Encosta na borda com janela maximizada"
 
-#: prefs.js:62
+#: prefs.js:64
 msgid "One dock per monitor"
 msgstr "Uma dock por monitor"
 
-#: prefs/layoutPage.js:75
+#: prefs/layoutPage.js:77
 msgid "Layout"
 msgstr "Disposição"
 
-#: prefs/layoutPage.js:81 prefs/startMenuPage.js:289
+#: prefs/layoutPage.js:83 prefs/startMenuPage.js:291
 msgid "Position"
 msgstr "Posição"
 
-#: prefs/layoutPage.js:81
+#: prefs/layoutPage.js:83
 msgid "Click a screen to move the Dock to that side"
 msgstr "Clique numa tela para levar o Dock para aquele lado"
 
-#: prefs/layoutPage.js:86
+#: prefs/layoutPage.js:88
 msgid "Move the top bar to the bottom"
 msgstr "Mover a barra superior para baixo"
 
-#: prefs/layoutPage.js:87
+#: prefs/layoutPage.js:89
 msgid "When the Dock is at the top, the system bar moves to the bottom of the screen"
 msgstr "Quando o Dock estiver em cima, a barra do sistema vai para a parte de baixo da tela"
 
-#: prefs/layoutPage.js:94
+#: prefs/layoutPage.js:96
 msgid "Distance from screen edge"
 msgstr "Distância da borda da tela"
 
-#: prefs/layoutPage.js:95
+#: prefs/layoutPage.js:97
 msgid "Touch the edge when a window is maximized"
 msgstr "Encostar na borda com janela maximizada"
 
-#: prefs/layoutPage.js:96
+#: prefs/layoutPage.js:98
 msgid "The Dock drops its margin while a maximized window is on its screen and floats again when there is none"
 msgstr "O Dock perde a margem enquanto houver uma janela maximizada na tela dele e volta a flutuar quando não houver nenhuma"
 
-#: prefs/layoutPage.js:101 prefs/startMenuPage.js:296 prefs/widgets.js:286
+#: prefs/layoutPage.js:103 prefs/startMenuPage.js:298 prefs/widgets.js:288
 msgid "Size"
 msgstr "Tamanho"
 
-#: prefs/layoutPage.js:109
+#: prefs/layoutPage.js:111
 msgid "Fluid"
 msgstr "Fluido"
 
-#: prefs/layoutPage.js:109
+#: prefs/layoutPage.js:111
 msgid "Domino"
 msgstr "Dominó"
 
-#: prefs/layoutPage.js:109
+#: prefs/layoutPage.js:111
 msgid "Cylinder"
 msgstr "Cilindro"
 
-#: prefs/layoutPage.js:110
+#: prefs/layoutPage.js:112
 msgid "Magnetic"
 msgstr "Magnético"
 
-#: prefs/layoutPage.js:110
+#: prefs/layoutPage.js:112
 msgid "Jelly"
 msgstr "Gelatina"
 
-#: prefs/layoutPage.js:110
+#: prefs/layoutPage.js:112
 msgid "Coverflow"
 msgstr "Coverflow"
 
-#: prefs/layoutPage.js:112
+#: prefs/layoutPage.js:114
 msgid "Motion"
 msgstr "Movimento"
 
-#: prefs/layoutPage.js:113
+#: prefs/layoutPage.js:115
 msgid "The shape of the wave"
 msgstr "O formato da onda"
 
-#: prefs/layoutPage.js:117
+#: prefs/layoutPage.js:119
 msgid "Magnification details"
 msgstr "Ajustes da ampliação"
 
-#: prefs/layoutPage.js:118
+#: prefs/layoutPage.js:120
 msgid "How the icons grow under the pointer"
 msgstr "Como os ícones crescem sob o ponteiro"
 
-#: prefs/layoutPage.js:120
+#: prefs/layoutPage.js:122
 msgid "Smoothness"
 msgstr "Suavidade"
 
-#: prefs/layoutPage.js:121
+#: prefs/layoutPage.js:123
 msgid "Lower values glide more, higher values follow the pointer faster"
 msgstr "Valores baixos deslizam mais; valores altos seguem o ponteiro mais rápido"
 
-#: prefs/layoutPage.js:122 prefs/wobblyGroup.js:69
+#: prefs/layoutPage.js:124 prefs/wobblyGroup.js:71
 msgid "Soft"
 msgstr "Suave"
 
-#: prefs/layoutPage.js:122
+#: prefs/layoutPage.js:124
 msgid "Snappy"
 msgstr "Rápido"
 
-#: prefs/layoutPage.js:123
+#: prefs/layoutPage.js:125
 msgid "Reach"
 msgstr "Alcance"
 
-#: prefs/layoutPage.js:124
+#: prefs/layoutPage.js:126
 msgid "How many neighbouring icons grow along"
 msgstr "Quantos ícones vizinhos crescem junto"
 
-#: prefs/layoutPage.js:125
+#: prefs/layoutPage.js:127
 msgid "Narrow"
 msgstr "Estreito"
 
-#: prefs/layoutPage.js:125
+#: prefs/layoutPage.js:127
 msgid "Wide"
 msgstr "Amplo"
 
-#: prefs/layoutPage.js:126
+#: prefs/layoutPage.js:128
 msgid "Lift"
 msgstr "Elevação"
 
-#: prefs/layoutPage.js:127
+#: prefs/layoutPage.js:129
 msgid "Extra lift of the magnified icon"
 msgstr "Quanto o ícone ampliado sobe"
 
-#: prefs/layoutPage.js:129
+#: prefs/layoutPage.js:131
 msgid "Make room"
 msgstr "Abrir espaço"
 
-#: prefs/layoutPage.js:130
+#: prefs/layoutPage.js:132
 msgid "Neighbours slide apart for the zoomed icon"
 msgstr "Os vizinhos se afastam para o ícone ampliado"
 
-#: prefs/layoutPage.js:131
+#: prefs/layoutPage.js:133
 msgid "Push strength"
 msgstr "Força do empurrão"
 
-#: prefs/layoutPage.js:132
+#: prefs/layoutPage.js:134
 msgid "Higher values push the neighbours less"
 msgstr "Valores maiores empurram menos os vizinhos"
 
-#: prefs/layoutPage.js:139
+#: prefs/layoutPage.js:141
 msgid "Motion details"
 msgstr "Detalhes do movimento"
 
-#: prefs/layoutPage.js:143
+#: prefs/layoutPage.js:145
 msgid "Tilt"
 msgstr "Inclinação"
 
-#: prefs/layoutPage.js:145
+#: prefs/layoutPage.js:147
 msgid "Curve"
 msgstr "Curvatura"
 
-#: prefs/layoutPage.js:147
+#: prefs/layoutPage.js:149
 msgid "Pull"
 msgstr "Atração"
 
-#: prefs/layoutPage.js:148
+#: prefs/layoutPage.js:150
 msgid "How strongly icons snap to the pointer"
 msgstr "Quanto os ícones são puxados pelo ponteiro"
 
-#: prefs/layoutPage.js:150
+#: prefs/layoutPage.js:152
 msgid "Stretch"
 msgstr "Esticar"
 
-#: prefs/layoutPage.js:152
+#: prefs/layoutPage.js:154
 msgid "Squash"
 msgstr "Achatar"
 
-#: prefs/layoutPage.js:154
+#: prefs/layoutPage.js:156
 msgid "Card angle"
 msgstr "Ângulo do cartão"
 
-#: prefs/layoutPage.js:163
+#: prefs/layoutPage.js:165
 msgid "Spacing"
 msgstr "Espaçamento"
 
-#: prefs/layoutPage.js:164
+#: prefs/layoutPage.js:166
 msgid "Space between icons"
 msgstr "Espaço entre os ícones"
 
-#: prefs/layoutPage.js:165
+#: prefs/layoutPage.js:167
 msgid "Inner padding"
 msgstr "Preenchimento interno"
 
-#: prefs/layoutPage.js:166
+#: prefs/layoutPage.js:168
 msgid "Extra space between the icons and the Dock edge"
 msgstr "Espaço extra entre os ícones e a borda do Dock"
 
-#: prefs/layoutPage.js:168
+#: prefs/layoutPage.js:170
 msgid "Monitors"
 msgstr "Monitores"
 
-#: prefs/layoutPage.js:169
+#: prefs/layoutPage.js:171
 msgid "Show the Dock on all monitors"
 msgstr "Mostrar o Dock em todos os monitores"
 
-#: prefs/layoutPage.js:170
+#: prefs/layoutPage.js:172
 msgid "When off, the Dock appears only on the primary monitor"
 msgstr "Quando desligado, o Dock aparece só no monitor principal"
 
-#: prefs/logoPicker.js:22
+#: prefs/logoPicker.js:24
 msgid "From the system"
 msgstr "Do sistema"
 
-#: prefs/logoPicker.js:71
+#: prefs/logoPicker.js:73
 msgid "The logo your Linux distribution ships"
 msgstr "O logo que a sua distribuição Linux traz"
 
-#: prefs/modulesPage.js:27
+#: prefs/materialPrefs.js:30
+msgid "Standard"
+msgstr "Padrão"
+
+#: prefs/materialPrefs.js:30
+msgid "The tone of Blur my Shell"
+msgstr "O tom do Blur my Shell"
+
+#: prefs/materialPrefs.js:31 prefs/materialPrefs.js:77
+#: prefs/materialPrefs.js:254
+msgid "Liquid Glass"
+msgstr "Liquid Glass"
+
+#: prefs/materialPrefs.js:31
+msgid "Aero Blur's liquid glass"
+msgstr "O liquid glass do Aero Blur"
+
+#: prefs/materialPrefs.js:32
+msgid "Clear, with a fine border"
+msgstr "Claro, com uma borda fina"
+
+#: prefs/materialPrefs.js:33
+msgid "Simple blur"
+msgstr "Blur simples"
+
+#: prefs/materialPrefs.js:33
+msgid "Just the blur"
+msgstr "Só o desfoque"
+
+#: prefs/materialPrefs.js:34
+msgid "Acrylic"
+msgstr "Acrílico"
+
+#: prefs/materialPrefs.js:34
+msgid "Dense and tinted"
+msgstr "Denso e tingido"
+
+#: prefs/materialPrefs.js:35
+msgid "Dark frosted"
+msgstr "Fosco escuro"
+
+#: prefs/materialPrefs.js:35
+msgid "Deep and dark"
+msgstr "Profundo e escuro"
+
+#: prefs/materialPrefs.js:36
+msgid "Soft and bright"
+msgstr "Suave e claro"
+
+#: prefs/materialPrefs.js:40 prefs/startMenuPage.js:276
+msgid "Start Menu"
+msgstr "Menu Iniciar"
+
+#: prefs/materialPrefs.js:41
+msgid "Right-click menus"
+msgstr "Menus de clique direito"
+
+#: prefs/materialPrefs.js:42
+msgid "Downloads and Trash stacks"
+msgstr "Pilhas de Downloads e Lixeira"
+
+#: prefs/materialPrefs.js:43
+msgid "Window previews"
+msgstr "Prévias de janelas"
+
+#: prefs/materialPrefs.js:44
+msgid "Labels"
+msgstr "Rótulos"
+
+#: prefs/materialPrefs.js:75
+msgid "Follow Aero Blur"
+msgstr "Seguir o Aero Blur"
+
+#: prefs/materialPrefs.js:75
+msgid "Its material, live"
+msgstr "O material dele, ao vivo"
+
+#: prefs/materialPrefs.js:76
+msgid "Orla glass"
+msgstr "Vidro Orla"
+
+#: prefs/materialPrefs.js:76
+msgid "Orla's lens and adaptive tone"
+msgstr "A lente e o tom adaptativo da Orla"
+
+#: prefs/materialPrefs.js:77
+msgid "Native, with or without Aero Blur"
+msgstr "Nativo, com ou sem o Aero Blur"
+
+#: prefs/materialPrefs.js:86
+msgid "Saved in Aero Blur"
+msgstr "Salvo no Aero Blur"
+
+#: prefs/materialPrefs.js:97 prefs/materialPrefs.js:324
+msgid "Material"
+msgstr "Material"
+
+#: prefs/materialPrefs.js:98
+msgid "Aero Blur is on: \"Follow Aero Blur\" uses its material; any other is this Dock's own"
+msgstr "O Aero Blur está ligado: \"Seguir o Aero Blur\" usa o material dele; qualquer outro é só desta dock"
+
+#: prefs/materialPrefs.js:99
+msgid "Aero Blur is installed but off: \"Follow Aero Blur\" uses Orla's glass until it is on"
+msgstr "O Aero Blur está instalado, mas desligado: \"Seguir o Aero Blur\" usa o vidro da Orla até ele ser ligado"
+
+#: prefs/materialPrefs.js:100
+msgid "Each one works on its own; with Aero Blur installed, the Dock can also follow it"
+msgstr "Cada um funciona sozinho; com o Aero Blur instalado, a dock também pode segui-lo"
+
+#: prefs/materialPrefs.js:104
+msgid "Revert"
+msgstr "Reverter"
+
+#: prefs/materialPrefs.js:105
+msgid "Back to the values from when this window opened"
+msgstr "Volta aos valores de quando esta janela abriu"
+
+#: prefs/materialPrefs.js:144
+msgid "Effect quality"
+msgstr "Qualidade do efeito"
+
+#: prefs/materialPrefs.js:145
+msgid "Economy uses a smaller blur and a simpler lens: lighter on integrated graphics"
+msgstr "A econômica usa um desfoque menor e uma lente mais simples: mais leve na placa de vídeo integrada"
+
+#: prefs/materialPrefs.js:147
+msgid "High"
+msgstr "Alta"
+
+#: prefs/materialPrefs.js:148
+msgid "Balanced"
+msgstr "Equilibrada"
+
+#: prefs/materialPrefs.js:149
+msgid "Economy"
+msgstr "Econômica"
+
+#: prefs/materialPrefs.js:238
+msgid "How much the edge bends what is behind it"
+msgstr "Quanto a borda curva o que está atrás"
+
+#: prefs/materialPrefs.js:239
+msgid "Edge highlight"
+msgstr "Realce da borda"
+
+#: prefs/materialPrefs.js:240
+msgid "The thin light on the rim"
+msgstr "A luz fina na borda"
+
+#: prefs/materialPrefs.js:241
+msgid "Edge glow"
+msgstr "Brilho da borda"
+
+#: prefs/materialPrefs.js:242
+msgid "Colours get more vivid near the rim"
+msgstr "As cores ficam mais vivas perto da borda"
+
+#: prefs/materialPrefs.js:245
+msgid "Tint"
+msgstr "Tom"
+
+#: prefs/materialPrefs.js:246
+msgid "Tint strength"
+msgstr "Força do tom"
+
+#: prefs/materialPrefs.js:247
+msgid "Brightness"
+msgstr "Brilho"
+
+#: prefs/materialPrefs.js:254
+msgid "A lens at the edge, a fine highlight and a clear body"
+msgstr "Uma lente na borda, um realce fino e o corpo transparente"
+
+#: prefs/materialPrefs.js:255 prefs/materialPrefs.js:312
+msgid "Restore default"
+msgstr "Restaurar padrão"
+
+#: prefs/materialPrefs.js:263
+msgid "Neutral"
+msgstr "Neutro"
+
+#: prefs/materialPrefs.js:299
+msgid "Aero Blur style"
+msgstr "Estilo do Aero Blur"
+
+#: prefs/materialPrefs.js:300
+msgid "The same values as in Aero Blur. To fine-tune, choose Liquid Glass or Glass, or edit it in Aero Blur"
+msgstr "Os mesmos valores do Aero Blur. Para ajustar, escolha Liquid Glass ou Vidro Orla, ou edite no Aero Blur"
+
+#: prefs/materialPrefs.js:306
+msgid "Dock menus and popups"
+msgstr "Menus e popups da dock"
+
+#: prefs/materialPrefs.js:307
+msgid "Each one follows the Dock, or has its own material"
+msgstr "Cada um segue a dock ou tem material próprio"
+
+#: prefs/materialPrefs.js:320
+msgid "Off: follows the Dock"
+msgstr "Desligado: segue a dock"
+
+#: prefs/materialPrefs.js:339
+msgid "Apply to all"
+msgstr "Aplicar a todos"
+
+#: prefs/modulesPage.js:29
 msgid "Modules"
 msgstr "Módulos"
 
-#: prefs/modulesPage.js:32
+#: prefs/modulesPage.js:34
 msgid "Applications button"
 msgstr "Botão de aplicativos"
 
-#: prefs/modulesPage.js:33
+#: prefs/modulesPage.js:35
 msgid "Show the applications button"
 msgstr "Mostrar o botão de aplicativos"
 
-#: prefs/modulesPage.js:34
+#: prefs/modulesPage.js:36
 msgid "Separator after the button"
 msgstr "Divisória depois do botão"
 
-#: prefs/modulesPage.js:35
+#: prefs/modulesPage.js:37
 msgid "A divider between the applications button and the apps, like the one before Downloads and the Trash"
 msgstr "Uma divisória entre o botão de aplicativos e os apps, como a que fica antes do Downloads e da Lixeira"
 
-#: prefs/modulesPage.js:38
+#: prefs/modulesPage.js:40
 msgid "Icon"
 msgstr "Ícone"
 
-#: prefs/modulesPage.js:39
+#: prefs/modulesPage.js:41
 msgid "Logo"
 msgstr "Logo"
 
-#: prefs/modulesPage.js:39
+#: prefs/modulesPage.js:41
 msgid "Coloured tile"
 msgstr "Bloco colorido"
 
-#: prefs/modulesPage.js:39
+#: prefs/modulesPage.js:41
 msgid "Custom image"
 msgstr "Imagem personalizada"
 
-#: prefs/modulesPage.js:40
+#: prefs/modulesPage.js:42
 msgid "Grid colour"
 msgstr "Cor da grade"
 
-#: prefs/modulesPage.js:43
+#: prefs/modulesPage.js:45
 msgid "Image"
 msgstr "Imagem"
 
-#: prefs/modulesPage.js:46
+#: prefs/modulesPage.js:48
 msgid "Icon scale"
 msgstr "Escala do ícone"
 
-#: prefs/modulesPage.js:50
+#: prefs/modulesPage.js:52
 msgid "Button logo"
 msgstr "Logo do botão"
 
-#: prefs/modulesPage.js:50
+#: prefs/modulesPage.js:52
 msgid "Click a logo to use it on the applications button"
 msgstr "Clique num logo para usá-lo no botão de aplicativos"
 
-#: prefs/modulesPage.js:57
+#: prefs/modulesPage.js:59
 msgid "Places"
 msgstr "Locais"
 
-#: prefs/modulesPage.js:57
+#: prefs/modulesPage.js:59
 msgid "Shortcuts that open as stacks"
 msgstr "Atalhos que abrem como stacks"
 
-#: prefs/modulesPage.js:59
+#: prefs/modulesPage.js:61
 msgid "Downloads"
 msgstr "Downloads"
 
-#: prefs/modulesPage.js:60
+#: prefs/modulesPage.js:62
 msgid "Documents"
 msgstr "Documentos"
 
-#: prefs/modulesPage.js:61
+#: prefs/modulesPage.js:63
 msgid "Pictures"
 msgstr "Imagens"
 
-#: prefs/modulesPage.js:62
+#: prefs/modulesPage.js:64
 msgid "Videos"
 msgstr "Vídeos"
 
-#: prefs/modulesPage.js:64
+#: prefs/modulesPage.js:66
 msgid "USB and other drives"
 msgstr "USB e outras unidades"
 
-#: prefs/modulesPage.js:65
+#: prefs/modulesPage.js:67
 msgid "Appear while they are connected"
 msgstr "Aparecem enquanto estiverem conectadas"
 
-#: prefs/modulesPage.js:69
+#: prefs/modulesPage.js:71
 msgid "Downloads icon"
 msgstr "Ícone do Downloads"
 
-#: prefs/modulesPage.js:70
+#: prefs/modulesPage.js:72
 msgid "Click a preview to choose how the Downloads folder looks on the Dock"
 msgstr "Clique numa prévia para escolher como a pasta Downloads aparece no Dock"
 
-#: prefs/modulesPage.js:75
+#: prefs/modulesPage.js:77
 msgid "Stacks"
 msgstr "Stacks"
 
-#: prefs/modulesPage.js:76
+#: prefs/modulesPage.js:78
 msgid "Open stacks as"
 msgstr "Abrir as stacks como"
 
-#: prefs/modulesPage.js:78
+#: prefs/modulesPage.js:80
 msgid "Automatic uses a fan for small stacks on a bottom Dock, and a grid otherwise"
 msgstr "No modo automático, stacks pequenas abrem em leque com o Dock embaixo; nos outros casos, em grade"
 
-#: prefs/modulesPage.js:79
+#: prefs/modulesPage.js:81
 msgid "Sort stack items by"
 msgstr "Ordenar itens das stacks por"
 
-#: prefs/modulesPage.js:79 prefs/panelOptions.js:59
+#: prefs/modulesPage.js:81 prefs/panelOptions.js:61
 msgid "Date"
 msgstr "Data"
 
-#: prefs/modulesPage.js:79
+#: prefs/modulesPage.js:81
 msgid "Name"
 msgstr "Nome"
 
-#: prefs/modulesPage.js:83
+#: prefs/modulesPage.js:85
 msgid "Other folders"
 msgstr "Outras pastas"
 
-#: prefs/modulesPage.js:84
+#: prefs/modulesPage.js:86
 msgid "Folders shown as stacks next to the Trash"
 msgstr "Pastas exibidas como stacks ao lado da Lixeira"
 
-#: prefs/modulesPage.js:90
+#: prefs/modulesPage.js:92
 msgid "Add folder…"
 msgstr "Adicionar pasta…"
 
-#: prefs/modulesPage.js:107
+#: prefs/modulesPage.js:109
 msgid "Remove"
 msgstr "Remover"
 
-#: prefs/modulesPage.js:125
+#: prefs/modulesPage.js:127
 msgid "Choose a folder"
 msgstr "Escolha uma pasta"
 
-#: prefs/musicPage.js:83
+#: prefs/musicPage.js:85
 msgid "Left side"
 msgstr "Lado esquerdo"
 
 #
-#: prefs/musicPage.js:83
+#: prefs/musicPage.js:85
 msgid "At the start of the dock, next to the applications button (default)"
 msgstr "No começo da dock, ao lado do botão de aplicativos (padrão)"
 
 #
-#: prefs/musicPage.js:84
+#: prefs/musicPage.js:86
 msgid "Right side"
 msgstr "Lado direito"
 
 #
-#: prefs/musicPage.js:84
+#: prefs/musicPage.js:86
 msgid "At the end of the dock, next to the Trash"
 msgstr "No fim da dock, ao lado da Lixeira"
 
 #
 #. Translators: título de aba; curto, porque as abas dividem a largura.
-#: prefs/musicPage.js:160
+#: prefs/musicPage.js:162
 msgctxt "preferences tab"
 msgid "Music"
 msgstr "Música"
 
-#: prefs/musicPage.js:165
+#: prefs/musicPage.js:167
 msgid "The song that is playing, right on the dock"
 msgstr "A música que está tocando, direto na dock"
 
-#: prefs/musicPage.js:166
+#: prefs/musicPage.js:168
 msgid "Enable wavebar-music-pill"
 msgstr "Ativar wavebar-music-pill"
 
-#: prefs/musicPage.js:167
+#: prefs/musicPage.js:169
 msgid "Reads the players through MPRIS (Spotify, browsers, local players)"
 msgstr "Lê os players pelo MPRIS (Spotify, navegadores, players locais)"
 
 #
-#: prefs/musicPage.js:177
+#: prefs/musicPage.js:179
 msgid "Position on the dock"
 msgstr "Posição na dock"
 
-#: prefs/musicPage.js:180
+#: prefs/musicPage.js:182
 msgid "Look"
 msgstr "Aparência"
 
-#: prefs/musicPage.js:182
+#: prefs/musicPage.js:184
 msgid "Display mode"
 msgstr "Modo de exibição"
 
-#: prefs/musicPage.js:183
+#: prefs/musicPage.js:185
 msgid "Compact is the size of an icon; expanded shows title and artist"
 msgstr "Compacto tem o tamanho de um ícone; expandido mostra título e artista"
 
-#: prefs/musicPage.js:184
+#: prefs/musicPage.js:186
 msgid "Compact"
 msgstr "Compacto"
 
-#: prefs/musicPage.js:184
+#: prefs/musicPage.js:186
 msgid "Expanded"
 msgstr "Expandido"
 
 #
-#: prefs/musicPage.js:188
+#: prefs/musicPage.js:190
 msgid "Show separators"
 msgstr "Mostrar separadores"
 
-#: prefs/musicPage.js:189
+#: prefs/musicPage.js:191
 msgid "A separator on each side of the widget"
 msgstr "Um separador de cada lado do widget"
 
 #
-#: prefs/musicPage.js:190
+#: prefs/musicPage.js:192
 msgid "Show album cover"
 msgstr "Mostrar capa do álbum"
 
-#: prefs/musicPage.js:191
+#: prefs/musicPage.js:193
 msgid "Scroll long titles automatically"
 msgstr "Rolagem automática do título longo"
 
-#: prefs/musicPage.js:192
+#: prefs/musicPage.js:194
 msgid "Maximum width when expanded"
 msgstr "Largura máxima no modo expandido"
 
-#: prefs/musicPage.js:194
+#: prefs/musicPage.js:196
 msgid "Show even without a player"
 msgstr "Mostrar mesmo sem player"
 
-#: prefs/musicPage.js:195
+#: prefs/musicPage.js:197
 msgid "A discreet music item stays on the dock"
 msgstr "Um item de música discreto fica na dock"
 
 #
-#: prefs/musicPage.js:197
+#: prefs/musicPage.js:199
 msgid "Behavior"
 msgstr "Comportamento"
 
-#: prefs/musicPage.js:198
+#: prefs/musicPage.js:200
 msgid "Always show previous and next"
 msgstr "Mostrar sempre anterior e próxima"
 
-#: prefs/musicPage.js:199
+#: prefs/musicPage.js:201
 msgid "Off: play/pause is always there, and previous and next appear when the pointer is over the widget"
 msgstr "Desligado: o tocar/pausar fica sempre, e anterior e próxima aparecem com o mouse sobre o widget"
 
-#: prefs/musicPage.js:200
+#: prefs/musicPage.js:202
 msgid "Expand on hover"
 msgstr "Expandir ao passar o mouse"
 
-#: prefs/musicPage.js:201
+#: prefs/musicPage.js:203
 msgid "Expand when the track changes"
 msgstr "Expandir ao trocar de faixa"
 
-#: prefs/musicPage.js:202
+#: prefs/musicPage.js:204
 msgid "For how long"
 msgstr "Por quanto tempo"
 
 #
 #
-#: prefs/musicPage.js:207
+#: prefs/musicPage.js:209
 msgid "Progress"
 msgstr "Progresso"
 
-#: prefs/musicPage.js:208
+#: prefs/musicPage.js:210
 msgid "Progress outline"
 msgstr "Contorno de progresso"
 
-#: prefs/musicPage.js:209
+#: prefs/musicPage.js:211
 msgid "An outline around the widget that goes all the way around as the song plays"
 msgstr "Um contorno em volta do widget que dá a volta inteira enquanto a música toca"
 
 #
-#: prefs/musicPage.js:210
+#: prefs/musicPage.js:212
 msgid "Outline thickness"
 msgstr "Espessura do contorno"
 
-#: prefs/musicPage.js:211
+#: prefs/musicPage.js:213
 msgid "Thin (2 px)"
 msgstr "Fina (2 px)"
 
-#: prefs/musicPage.js:211
+#: prefs/musicPage.js:213
 msgid "Medium (3 px)"
 msgstr "Média (3 px)"
 
 #
 #
-#: prefs/musicPage.js:215
+#: prefs/musicPage.js:217
 msgid "Color from the album cover"
 msgstr "Cor dinâmica pela capa"
 
-#: prefs/musicPage.js:216
+#: prefs/musicPage.js:218
 msgid "The outline, the widget and the play button take the main color of the cover. Off: the dock accent color"
 msgstr "O contorno, o widget e o botão de tocar ganham a cor principal da capa. Desligado: a cor de destaque da dock"
 
-#: prefs/musicPage.js:218
+#: prefs/musicPage.js:220
 msgid "Lyrics"
 msgstr "Letras"
 
-#: prefs/musicPage.js:219
+#: prefs/musicPage.js:221
 msgid "Show real-time lyrics"
 msgstr "Mostrar letra em tempo real"
 
-#: prefs/musicPage.js:220
+#: prefs/musicPage.js:222
 msgid "Sends the song title and artist to LRCLIB to find the lyrics. Shown in the expanded mode and in the card"
 msgstr "Envia título e artista da música ao LRCLIB para buscar a letra. Aparece no modo expandido e no card"
 
-#: prefs/musicPage.js:221
+#: prefs/musicPage.js:223
 msgid "Clear lyrics cache"
 msgstr "Limpar cache de letras"
 
-#: prefs/musicPage.js:222
+#: prefs/musicPage.js:224
 msgid "Lyrics already found (and the ones not found) are kept to avoid asking again"
 msgstr "As letras já encontradas (e as não encontradas) ficam guardadas para não perguntar de novo"
 
-#: prefs/musicPage.js:223
+#: prefs/musicPage.js:225
 msgid "Clear"
 msgstr "Limpar"
 
-#: prefs/musicPage.js:230
+#: prefs/musicPage.js:232
 #, javascript-format
 msgid "Lyrics cache cleared (%d files)"
 msgstr "Cache de letras limpo (%d arquivos)"
 
-#: prefs/musicPage.js:236
+#: prefs/musicPage.js:238
 msgid "If the Wavebar extension is also active, the music indicator will appear in both places."
 msgstr "Se a extensão Wavebar também estiver ativa, o indicador de música aparecerá nos dois lugares."
 
-#: prefs/panelOptions.js:52
+#: prefs/panelOptions.js:54
 msgid "Clock"
 msgstr "Relógio"
 
-#: prefs/panelOptions.js:52
+#: prefs/panelOptions.js:54
 msgid "GNOME’s own clock settings, so the lock screen follows too"
 msgstr "As opções de relógio do próprio GNOME; a tela de bloqueio segue as mesmas"
 
-#: prefs/panelOptions.js:59
+#: prefs/panelOptions.js:61
 msgid "Second line under the time"
 msgstr "Segunda linha abaixo da hora"
 
-#: prefs/panelOptions.js:65
+#: prefs/panelOptions.js:67
 msgid "Date format"
 msgstr "Formato da data"
 
-#: prefs/panelOptions.js:66
+#: prefs/panelOptions.js:68
 msgid "How the date under the clock is written"
 msgstr "Como a data abaixo do relógio é escrita"
 
-#: prefs/panelOptions.js:74
+#: prefs/panelOptions.js:76
 msgid "Seconds"
 msgstr "Segundos"
 
-#: prefs/panelOptions.js:75
+#: prefs/panelOptions.js:77
 msgid "24-hour time"
 msgstr "Formato de 24 horas"
 
-#: prefs/panelOptions.js:96
+#: prefs/panelOptions.js:98
 msgid "Icons from other extensions live behind the arrow at the end of the bar; ones with text stay on the bar. Use “Manage” in the tray to move or reorder them"
 msgstr "Ícones de outras extensões ficam atrás da seta no fim da barra; os que têm texto ficam na barra. Use “Gerenciar” na bandeja para mudar de lugar ou de ordem"
 
-#: prefs/panelOptions.js:98
+#: prefs/panelOptions.js:100
 msgid "Reset the tray"
 msgstr "Restaurar a bandeja"
 
-#: prefs/panelOptions.js:98
+#: prefs/panelOptions.js:100
 msgid "Undo every move and reorder"
 msgstr "Desfaz todas as mudanças de lugar e de ordem"
 
-#: prefs/panelOptions.js:116
+#: prefs/panelOptions.js:118
 msgid "Panel Mode"
 msgstr "Modo Painel"
 
-#: prefs/panelOptions.js:117
+#: prefs/panelOptions.js:119
 msgid "Moves the GNOME top bar into the taskbar: workspaces, tray, Quick Settings and the clock in one bar"
 msgstr "Leva a barra de cima do GNOME para a barra de tarefas: áreas de trabalho, bandeja, configurações rápidas e relógio numa barra só"
 
-#: prefs/panelOptions.js:121
+#: prefs/panelOptions.js:123
 msgid "Workspace indicator"
 msgstr "Indicador de áreas de trabalho"
 
-#: prefs/panelOptions.js:122
+#: prefs/panelOptions.js:124
 msgid "Dots at the start of the bar; scroll over them to switch workspaces"
 msgstr "Pontos no começo da barra; role a rodinha sobre eles para trocar de área de trabalho"
 
 #
-#: prefs/startMenuPage.js:167
+#: prefs/startMenuPage.js:169
 msgid "Classic"
 msgstr "Clássico fiel"
 
-#: prefs/startMenuPage.js:167
+#: prefs/startMenuPage.js:169
 msgid "Two columns, like Windows 7"
 msgstr "Duas colunas, como no Windows 7"
 
-#: prefs/startMenuPage.js:168
+#: prefs/startMenuPage.js:170
 msgid "Modern Classic"
 msgstr "Clássico moderno"
 
-#: prefs/startMenuPage.js:168
+#: prefs/startMenuPage.js:170
 msgid "Search, pinned grid and recents"
 msgstr "Busca, grade de fixados e recentes"
 
-#: prefs/startMenuPage.js:169
+#: prefs/startMenuPage.js:171
 msgid "Compact Categories"
 msgstr "Compacto por categorias"
 
 #
-#: prefs/startMenuPage.js:169
+#: prefs/startMenuPage.js:171
 msgid "Workspaces and app categories"
 msgstr "Áreas de trabalho e categorias de apps"
 
-#: prefs/startMenuPage.js:170
+#: prefs/startMenuPage.js:172
 msgid "Alphabetical List"
 msgstr "Lista alfabética"
 
-#: prefs/startMenuPage.js:170
+#: prefs/startMenuPage.js:172
 msgid "A to Z with letter index"
 msgstr "De A a Z, com índice de letras"
 
-#: prefs/startMenuPage.js:171
+#: prefs/startMenuPage.js:173
 msgid "Floating Grid"
 msgstr "Grade flutuante"
 
-#: prefs/startMenuPage.js:171
+#: prefs/startMenuPage.js:173
 msgid "Large centered icons in pages"
 msgstr "Ícones grandes no centro, em páginas"
 
-#: prefs/startMenuPage.js:239
+#: prefs/startMenuPage.js:241
 msgid "Search engine"
 msgstr "Buscador"
 
-#: prefs/startMenuPage.js:240
+#: prefs/startMenuPage.js:242
 #, javascript-format
 msgid "Search address (%s is the text you type)"
 msgstr "Endereço da busca (%s é o texto digitado)"
 
 #
 #. Translators: título de aba; curto, porque as abas dividem a largura.
-#: prefs/startMenuPage.js:270
+#: prefs/startMenuPage.js:272
 msgctxt "preferences tab"
 msgid "Start Menu"
 msgstr "Menu Iniciar"
 
-#: prefs/startMenuPage.js:274
-msgid "Start Menu"
-msgstr "Menu Iniciar"
-
 #
-#: prefs/startMenuPage.js:275
+#: prefs/startMenuPage.js:277
 msgid "A start menu with pinned apps, recents, search and power options"
 msgstr "Um menu iniciar com apps fixados, recentes, busca e opções de energia"
 
-#: prefs/startMenuPage.js:276
+#: prefs/startMenuPage.js:278
 msgid "Use the start menu instead of the App Grid"
 msgstr "Usar menu iniciar no lugar da App Grid"
 
-#: prefs/startMenuPage.js:277
+#: prefs/startMenuPage.js:279
 msgid "Pressing Super twice, the app grid button and Super+A open the menu. A single Super still opens the Overview"
 msgstr "Super duas vezes, o botão de apps e Super+A abrem o menu. Um Super sozinho continua abrindo a Visão Geral"
 
-#: prefs/startMenuPage.js:278
+#: prefs/startMenuPage.js:280
 msgid "Taskbar start button opens the menu"
 msgstr "Botão Iniciar da barra de tarefas abre o menu"
 
-#: prefs/startMenuPage.js:279
+#: prefs/startMenuPage.js:281
 msgid "On the taskbar styles, even when the option above is off"
 msgstr "Nos estilos de barra de tarefas, mesmo com a opção acima desligada"
 
 #
-#: prefs/startMenuPage.js:281
+#: prefs/startMenuPage.js:283
 msgid "Extra shortcut"
 msgstr "Atalho extra"
 
-#: prefs/startMenuPage.js:282
+#: prefs/startMenuPage.js:284
 msgid "Opens or closes the menu"
 msgstr "Abre ou fecha o menu"
 
 #
-#: prefs/startMenuPage.js:288
+#: prefs/startMenuPage.js:290
 msgid "Position and Size"
 msgstr "Posição e tamanho"
 
-#: prefs/startMenuPage.js:290
+#: prefs/startMenuPage.js:292
 msgid "The Floating Grid style always opens in the center"
 msgstr "O estilo Grade flutuante sempre abre no centro"
 
 #
-#: prefs/startMenuPage.js:291
+#: prefs/startMenuPage.js:293
 msgid "Next to the dock"
 msgstr "Junto da dock"
 
-#: prefs/startMenuPage.js:292
+#: prefs/startMenuPage.js:294
 msgid "Screen corner"
 msgstr "Canto da tela"
 
-#: prefs/startMenuPage.js:293
+#: prefs/startMenuPage.js:295
 msgid "Centered"
 msgstr "Centralizado"
 
-#: prefs/startMenuPage.js:297 prefs/widgets.js:283 prefs/widgets.js:290
+#: prefs/startMenuPage.js:299 prefs/widgets.js:285 prefs/widgets.js:292
 msgid "Small"
 msgstr "Pequeno"
 
-#: prefs/startMenuPage.js:298
+#: prefs/startMenuPage.js:300
 msgid "Medium"
 msgstr "Médio"
 
-#: prefs/startMenuPage.js:299 prefs/widgets.js:283 prefs/widgets.js:290
+#: prefs/startMenuPage.js:301 prefs/widgets.js:285 prefs/widgets.js:292
 msgid "Large"
 msgstr "Grande"
 
 #
-#: prefs/startMenuPage.js:301
+#: prefs/startMenuPage.js:303
 msgid "Animation"
 msgstr "Animação"
 
-#: prefs/startMenuPage.js:302
+#: prefs/startMenuPage.js:304
 msgid "A short fade and slide when opening and closing"
 msgstr "Um esmaecer e deslizar curto ao abrir e fechar"
 
-#: prefs/startMenuPage.js:306
+#: prefs/startMenuPage.js:308
 msgid "Text stays readable over any wallpaper, even at the minimum"
 msgstr "O texto continua legível sobre qualquer papel de parede, mesmo no mínimo"
 
-#: prefs/startMenuPage.js:308
+#: prefs/startMenuPage.js:310
 msgid "Glass effect"
 msgstr "Efeito de vidro"
 
-#: prefs/startMenuPage.js:309
+#: prefs/startMenuPage.js:311
 msgid "A frosted copy of the wallpaper behind the menu (computed once; off by default)"
 msgstr "Uma cópia fosca do papel de parede atrás do menu (calculada uma vez; desligada por padrão)"
 
 #
-#: prefs/startMenuPage.js:311
+#: prefs/startMenuPage.js:313
 msgid "Content"
 msgstr "Conteúdo"
 
 #
-#: prefs/startMenuPage.js:312
+#: prefs/startMenuPage.js:314
 msgid "How many recent files"
 msgstr "Quantos arquivos recentes"
 
 #
-#: prefs/startMenuPage.js:313
+#: prefs/startMenuPage.js:315
 msgid "The apps you opened last"
 msgstr "Os últimos apps que você abriu"
 
 #
-#: prefs/startMenuPage.js:314
+#: prefs/startMenuPage.js:316
 msgid "Recent files"
 msgstr "Arquivos recentes"
 
 #
-#: prefs/startMenuPage.js:315
+#: prefs/startMenuPage.js:317
 msgid "Continue where you left off (Modern Classic style)"
 msgstr "Continuar de onde parou (estilo Clássico moderno)"
 
-#: prefs/startMenuPage.js:320
+#: prefs/startMenuPage.js:322
 msgid "Results from other apps"
 msgstr "Resultados de outros apps"
 
-#: prefs/startMenuPage.js:321
+#: prefs/startMenuPage.js:323
 msgid "Search results from apps like Calendar, Contacts and Characters"
 msgstr "Resultados de apps como Agenda, Contatos e Caracteres"
 
-#: prefs/startMenuPage.js:322
+#: prefs/startMenuPage.js:324
 msgid "Web search"
 msgstr "Pesquisa na web"
 
-#: prefs/startMenuPage.js:322
+#: prefs/startMenuPage.js:324
 msgid "Offer to search the web for what you type"
 msgstr "Oferece pesquisar na web o que você digita"
 
-#: prefs/stylesPage.js:26
+#: prefs/stylesPage.js:28
 msgid "Styles"
 msgstr "Estilos"
 
-#: prefs/stylesPage.js:30
+#: prefs/stylesPage.js:32
 msgid "Bar style"
 msgstr "Estilo da barra"
 
-#: prefs/stylesPage.js:31
+#: prefs/stylesPage.js:33
 msgid "Pick a style to preview it, then apply it. Each style keeps its own options below."
 msgstr "Escolha um estilo para ver a prévia e depois aplique. Cada estilo tem as próprias opções logo abaixo."
 
-#: prefs/stylesPage.js:48
+#: prefs/stylesPage.js:50
 msgid "Apply"
 msgstr "Aplicar"
 
-#: prefs/stylesPage.js:95
+#: prefs/stylesPage.js:97
 msgid "Current style"
 msgstr "Estilo atual"
 
-#: prefs/stylesPage.js:98
+#: prefs/stylesPage.js:100
 msgid "Preview"
 msgstr "Prévia"
 
-#: prefs/stylesPage.js:98
+#: prefs/stylesPage.js:100
 msgid "Not applied yet"
 msgstr "Ainda não aplicado"
 
-#: prefs/stylesPage.js:113
+#: prefs/stylesPage.js:115
 msgid "Icon size"
 msgstr "Tamanho dos ícones"
 
-#: prefs/stylesPage.js:114
+#: prefs/stylesPage.js:116
 msgid "Show clock and date"
 msgstr "Mostrar relógio e data"
 
-#: prefs/stylesPage.js:115
+#: prefs/stylesPage.js:117
 msgid "When the Panel mode is off"
 msgstr "Quando o modo Painel estiver desligado"
 
-#: prefs/stylesPage.js:124
+#: prefs/stylesPage.js:126
 msgid "Size and magnification are on the Layout page"
 msgstr "Tamanho e ampliação ficam na aba Disposição"
 
-#: prefs/stylesPage.js:125
+#: prefs/stylesPage.js:127
 msgid "Icon reflection"
 msgstr "Reflexo nos ícones"
 
-#: prefs/stylesPage.js:126
+#: prefs/stylesPage.js:128
 msgid "A subtle reflection under the icons (bottom Dock only)"
 msgstr "Um reflexo sutil embaixo dos ícones (só com o Dock na parte inferior)"
 
-#: prefs/widgets.js:126
+#: prefs/widgets.js:128
 msgid "Reset to defaults"
 msgstr "Restaurar padrões"
 
-#: prefs/widgets.js:189
+#: prefs/widgets.js:191
 msgid "None"
 msgstr "Nenhuma"
 
-#: prefs/widgets.js:193
+#: prefs/widgets.js:195
 msgid "Choose…"
 msgstr "Escolher…"
 
-#: prefs/widgets.js:293
+#: prefs/widgets.js:295
 msgid "Magnification"
 msgstr "Ampliação"
 
-#: prefs/widgets.js:310
+#: prefs/widgets.js:312
 msgid "Disabled"
 msgstr "Desativado"
 
-#: prefs/widgets.js:315
+#: prefs/widgets.js:317
 msgid "Change…"
 msgstr "Alterar…"
 
-#: prefs/widgets.js:321
+#: prefs/widgets.js:323
 msgid "Disable shortcut"
 msgstr "Desativar atalho"
 
-#: prefs/widgets.js:339
+#: prefs/widgets.js:341
 msgid "New shortcut"
 msgstr "Novo atalho"
 
-#: prefs/widgets.js:340
+#: prefs/widgets.js:342
 msgid "Press the new key combination, or Esc to cancel."
 msgstr "Pressione a nova combinação de teclas, ou Esc para cancelar."
 
-#: prefs/wobblyGroup.js:45
+#: prefs/wobblyGroup.js:47
 msgid "Windows bend like jelly while you drag them and settle down on their own"
 msgstr "As janelas entortam como gelatina enquanto você as arrasta e assentam sozinhas"
 
-#: prefs/wobblyGroup.js:51
+#: prefs/wobblyGroup.js:53
 msgid "“Compiz windows effect” is also enabled"
 msgstr "A extensão “Compiz windows effect” também está ativa"
 
-#: prefs/wobblyGroup.js:52
+#: prefs/wobblyGroup.js:54
 msgid "To avoid applying the effect twice, Orla Dock leaves it to that extension. Turn it off in the Extensions app to use the Orla Dock effect."
 msgstr "Para não aplicar o efeito duas vezes, a Orla Dock deixa o balanço por conta dela. Desative-a no app Extensões para usar o efeito da Orla Dock."
 
-#: prefs/wobblyGroup.js:65
+#: prefs/wobblyGroup.js:67
 msgid "Wobbly windows effect"
 msgstr "Efeito de janelas balançando"
 
-#: prefs/wobblyGroup.js:66
+#: prefs/wobblyGroup.js:68
 msgid "Bend and wobble windows while they move"
 msgstr "Entorta e balança as janelas enquanto elas se movem"
 
-#: prefs/wobblyGroup.js:68
+#: prefs/wobblyGroup.js:70
 msgid "Intensity"
 msgstr "Intensidade"
 
-#: prefs/wobblyGroup.js:69
+#: prefs/wobblyGroup.js:71
 msgid "Normal"
 msgstr "Normal"
 
-#: prefs/wobblyGroup.js:73
+#: prefs/wobblyGroup.js:75
 msgid "When resizing"
 msgstr "Ao redimensionar"
 
-#: prefs/wobblyGroup.js:74
+#: prefs/wobblyGroup.js:76
 msgid "The dragged edge pulls the rest of the window along"
 msgstr "A borda arrastada puxa o resto da janela junto"
 
-#: prefs/wobblyGroup.js:76
+#: prefs/wobblyGroup.js:78
 msgid "When maximizing and restoring"
 msgstr "Ao maximizar e restaurar"
 
-#: prefs/wobblyGroup.js:77
+#: prefs/wobblyGroup.js:79
 msgid "Also when moving a window with the keyboard"
 msgstr "Também ao mover uma janela pelo teclado"
 
-#: prefs/wobblyGroup.js:81
+#: prefs/wobblyGroup.js:83
 msgid "Advanced options"
 msgstr "Opções avançadas"
 
-#: prefs/wobblyGroup.js:82
+#: prefs/wobblyGroup.js:84
 msgid "The physics behind the wobble"
 msgstr "A física por trás do balanço"
 
-#: prefs/wobblyGroup.js:84
+#: prefs/wobblyGroup.js:86
 msgid "Spring constant"
 msgstr "Constante da mola"
 
-#: prefs/wobblyGroup.js:85
+#: prefs/wobblyGroup.js:87
 msgid "Higher values snap back faster and bend less"
 msgstr "Valores maiores voltam mais rápido e entortam menos"
 
-#: prefs/wobblyGroup.js:86
+#: prefs/wobblyGroup.js:88
 msgid "Loose"
 msgstr "Solta"
 
-#: prefs/wobblyGroup.js:86
+#: prefs/wobblyGroup.js:88
 msgid "Stiff"
 msgstr "Firme"
 
-#: prefs/wobblyGroup.js:87
+#: prefs/wobblyGroup.js:89
 msgid "Friction"
 msgstr "Atrito"
 
-#: prefs/wobblyGroup.js:88
+#: prefs/wobblyGroup.js:90
 msgid "Higher values stop the wobbling sooner"
 msgstr "Valores maiores param o balanço mais cedo"
 
-#: prefs/wobblyGroup.js:90
+#: prefs/wobblyGroup.js:92
 msgid "Mass"
 msgstr "Massa"
 
-#: prefs/wobblyGroup.js:91
+#: prefs/wobblyGroup.js:93
 msgid "Heavier windows swing slower and wider"
 msgstr "Janelas mais pesadas balançam mais devagar e mais longe"
 
-#: prefs/wobblyGroup.js:93
+#: prefs/wobblyGroup.js:95
 msgid "Mesh resolution"
 msgstr "Resolução da malha"
 
-#: prefs/wobblyGroup.js:94
+#: prefs/wobblyGroup.js:96
 msgid "Spring points on each side of the window; more points bend more smoothly"
 msgstr "Pontos de mola em cada lado da janela; mais pontos entortam de forma mais suave"

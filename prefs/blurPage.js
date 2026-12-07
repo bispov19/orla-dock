@@ -19,6 +19,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {BACKDROPS, backdropId, backdropPath} from '../lib/glassBackdrops.js';
 import {BlurPreview} from './blurPreview.js';
+import {aeroInfo, aeroLookGroup, liquidGroup, materialGroup, surfacesGroup} from './materialPrefs.js';
 import {group, sliderRow} from './rows.js';
 import {colorRow} from './widgets.js';
 
@@ -171,9 +172,20 @@ export function blurPage(binder, extensionPath, window) {
     const page = new Adw.PreferencesPage({title: _('Blur'), icon_name: 'view-paged-symbolic'});
     const isOn = s => s.get_boolean('blur-enabled');
 
-    const preview = new Adw.PreferencesGroup();
-    preview.add(new BlurPreview(settings, extensionPath));
-    page.add(preview);
+    const aero = aeroInfo();
+    const previewGroup = new Adw.PreferencesGroup();
+    const preview = new BlurPreview(settings, extensionPath, {aero: aero.active ? aero.settings : null});
+    previewGroup.add(preview);
+    page.add(previewGroup);
+    // "Seguir o Aero Blur" muda quando ele liga ou desliga (com a janela aberta).
+    const aeroWatch = aero.shell.connect('changed', () => {
+        const now = aeroInfo();
+        preview.aero = now.active ? now.settings : null;
+    });
+    window.connect('close-request', () => {
+        aero.shell.disconnect(aeroWatch);
+        return false;
+    });
 
     const hero = group(page, _('Blur material'), _('Frosted glass behind the Dock'));
     const enable = new Gtk.Switch({valign: Gtk.Align.CENTER});
@@ -189,6 +201,20 @@ export function blurPage(binder, extensionPath, window) {
         s => isOn(s) && s.get_string('blur-mode') === 'static', backdrop);
 
     // --- Vidro: visuais prontos e o material ---
+    const chooser = materialGroup(page, binder, preview, aero);
+    binder.showWhen('blur-enabled', isOn, chooser);
+    // O que aparece embaixo depende do material.
+    const kind = s => {
+        const id = s.get_string('blur-material');
+        if (id === 'follow-aero')
+            return aero.active && aero.settings ? 'aero' : 'glass';
+        return id === 'liquid' ? 'liquid' : id.startsWith('aero-') ? 'aero' : 'glass';
+    };
+    const liquid = liquidGroup(page, binder);
+    binder.showWhen(['blur-enabled', 'blur-material'], s => isOn(s) && kind(s) === 'liquid', liquid);
+    const aeroLook = aeroLookGroup(page);
+    binder.showWhen(['blur-enabled', 'blur-material'], s => isOn(s) && kind(s) === 'aero', aeroLook);
+
     const material = group(page, _('Glass'), _('Start from a look, then fine-tune'));
     binder.resetButton(material, [...GLASS_KEYS, ...LENS_KEYS, ...LIGHT_KEYS]);
     // Os visuais num seletor só: o que bate com os ajustes atuais fica
@@ -236,7 +262,7 @@ export function blurPage(binder, extensionPath, window) {
         {lower: 0, upper: 64, step: 1, marks: [[0, '0 px'], [64, '64 px']]}));
     material.add(sliderRow(binder, 'blur-vibrancy', _('Vibrancy'), _('Colour saturation seen through the glass'),
         {lower: 0.5, upper: 2, step: 0.05, digits: 2, marks: [[0.5, '0.5×'], [1, '1×'], [2, '2×']]}));
-    binder.showWhen('blur-enabled', isOn, material);
+    binder.showWhen(['blur-enabled', 'blur-material'], s => isOn(s) && kind(s) === 'glass', material);
 
     // --- Lente: o vidro tem espessura ---
     const lens = group(page, _('Lens'),
@@ -246,7 +272,7 @@ export function blurPage(binder, extensionPath, window) {
         {...percent, marks: [[0, _('Off')], [1, _('Strong')]]}));
     lens.add(sliderRow(binder, 'blur-dispersion', _('Dispersion'), _('A faint rainbow where the edge bends light'),
         {...percent, marks: [[0, _('Off')], [1, _('Strong')]]}));
-    binder.showWhen('blur-enabled', isOn, lens);
+    binder.showWhen(['blur-enabled', 'blur-material'], s => isOn(s) && kind(s) === 'glass', lens);
 
     // --- Luz: reflexo, relevo da borda e granulado ---
     const light = group(page, _('Lighting'), _('How light falls on the glass'));
@@ -260,7 +286,9 @@ export function blurPage(binder, extensionPath, window) {
         {lower: 0, upper: 360, step: 5, marks: [[0, '0°'], [180, '180°'], [360, '360°']]}));
     light.add(sliderRow(binder, 'blur-grain', _('Grain'), _('Barely visible texture that keeps dark gradients smooth'),
         {...percent, marks: [[0, _('Off')], [1, _('Visible')]]}));
-    binder.showWhen('blur-enabled', isOn, light);
+    binder.showWhen(['blur-enabled', 'blur-material'], s => isOn(s) && kind(s) === 'glass', light);
 
+    const surfaces = surfacesGroup(page, binder, extensionPath, aero);
+    binder.showWhen('blur-enabled', isOn, surfaces);
     return page;
 }

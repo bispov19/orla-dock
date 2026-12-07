@@ -36,6 +36,8 @@ import Gtk from 'gi://Gtk';
 import {backdropPath} from '../lib/glassBackdrops.js';
 import {SHEEN_GAIN, SHEEN_REACH, colorTransform, glassParams, rimLight} from '../lib/glassMath.js';
 import {dockStyle, hexToRgb} from '../lib/themes.js';
+import {aeroColorTransform, parseColor} from '../lib/aeroGlass.js';
+import {dockMaterial, materialFor, surfaceMaterial} from '../lib/material.js';
 
 const HEIGHT = 190;
 const CARD_RADIUS = 14;
@@ -51,6 +53,7 @@ const KEYS = new Set([
     'blur-intensity', 'blur-vibrancy', 'blur-brightness', 'blur-tint-color', 'blur-tint-opacity',
     'blur-border-glow', 'blur-highlight-angle', 'blur-adaptive', 'blur-sheen', 'corner-radius', 'theme', 'background-color',
     'background-opacity', 'border-width', 'border-color', 'border-opacity',
+    'blur-material', 'blur-liquid-preset', 'blur-liquid-style', 'blur-surfaces', 'blur-refraction', 'blur-dispersion', 'blur-grain',
 ]);
 
 const rect = (x, y, w, h) => new Graphene.Rect().init(x, y, w, h);
@@ -79,8 +82,17 @@ function uriToPath(uri) {
 
 export const BlurPreview = GObject.registerClass(
 class OrlaBlurPreview extends Gtk.Widget {
-    _init(settings, extensionPath) {
-        super._init({hexpand: true, height_request: HEIGHT, margin_bottom: 12});
+    /**
+     * @param {Gio.Settings} settings
+     * @param {string} extensionPath
+     * @param {object} [options] - surface: um menu da dock em vez da dock;
+     *   aero: as opções do Aero Blur; compact: mais baixa
+     */
+    _init(settings, extensionPath, options = {}) {
+        super._init({hexpand: true, height_request: options.compact ? 150 : HEIGHT, margin_bottom: 12});
+        this._surface = options.surface ?? null;
+        this._aero = options.aero ?? null;
+        this._hover = null;    // material sob o mouse (prévia antes de escolher)
         this._settings = settings;
         this._path = extensionPath;
         this._glassT = settings.get_boolean('blur-enabled') ? 1 : 0;
@@ -112,6 +124,26 @@ class OrlaBlurPreview extends Gtk.Widget {
     }
 
     // ---------- Dados ----------
+
+    /** Mostra `id` no lugar do material escolhido (null volta ao escolhido). */
+    previewMaterial(id) {
+        this._hover = id;
+        this.queue_draw();
+    }
+
+    set aero(settings) {
+        this._aero = settings;
+        this.queue_draw();
+    }
+
+    /** O material que a prévia mostra agora. */
+    _material() {
+        const s = this._settings;
+        if (this._hover)
+            return materialFor({settings: s, aero: this._aero, material: this._hover,
+                element: this._surface ? 'menus' : 'dash'});
+        return this._surface ? surfaceMaterial(s, this._aero, this._surface) : dockMaterial(s, this._aero);
+    }
 
     _onChanged(key) {
         if (!KEYS.has(key))
@@ -299,13 +331,28 @@ class OrlaBlurPreview extends Gtk.Widget {
         this._paintDesktop(snapshot, w, h, this._wallpaper);
         this._paintWindow(snapshot, w, h);
 
-        // --- Medidas da dock em miniatura ---
+        // --- Medidas da dock (ou do menu) em miniatura ---
         const n = this._icons.length;
         const gap = 9, pad = 11, sep = 12;
-        const dw = (n - 1) * ICON + (n - 2) * gap + sep + pad * 2;
-        const dh = ICON + pad * 2;
-        const dx = (w - dw) / 2, dy = h - dh - 16;
-        const radius = Math.min(dh / 2, s.get_int('corner-radius') * ICON / REAL_ICON + 4);
+        let dw = (n - 1) * ICON + (n - 2) * gap + sep + pad * 2;
+        let dh = ICON + pad * 2;
+        let dx = (w - dw) / 2, dy = h - dh - 16;
+        let radius = Math.min(dh / 2, s.get_int('corner-radius') * ICON / REAL_ICON + 4);
+        if (this._surface) {
+            dw = Math.min(w - 40, 260);
+            dh = h - 36;
+            dx = (w - dw) / 2;
+            dy = 18;
+            radius = 12;
+        }
+        const material = this._material();
+        if (material.type === 'aero') {
+            this._paintAero(snapshot, w, h, dx, dy, dw, dh, radius, material.style, isStatic);
+            snapshot.pop();
+            const edge = this._style.dark ? rgba(1, 1, 1, 0.08) : rgba(0, 0, 0, 0.1);
+            snapshot.append_border(rounded(0, 0, w, h, CARD_RADIUS), [1, 1, 1, 1], [edge, edge, edge, edge]);
+            return;
+        }
         const outline = rounded(dx, dy, dw, dh, radius);
 
         snapshot.append_outset_shadow(outline, rgba(0, 0, 0, 0.28), 0, 6, 0, 18);
@@ -424,6 +471,91 @@ class OrlaBlurPreview extends Gtk.Widget {
             }
         }
         cr.$dispose();
+    }
+
+    /**
+     * Um estilo do Aero Blur: desfoque, a conta de cor dele, a luz fina na
+     * borda (Liquid Glass) e a borda, com as mesmas constantes do shader.
+     */
+    _paintAero(snapshot, w, h, x, y, dw, dh, r, style, isStatic) {
+        const outline = rounded(x, y, dw, dh, r);
+        snapshot.append_outset_shadow(outline, rgba(0, 0, 0, 0.22), 0, 5, 0, 16);
+        const {A, b} = aeroColorTransform(style);
+        const matrix = new Graphene.Matrix().init_from_float([
+            A[0][0], A[1][0], A[2][0], 0,
+            A[0][1], A[1][1], A[2][1], 0,
+            A[0][2], A[1][2], A[2][2], 0,
+            0, 0, 0, 1,
+        ]);
+        snapshot.push_opacity(this._glassT * (style.opacity ?? 1));
+        snapshot.push_rounded_clip(outline);
+        snapshot.push_color_matrix(matrix, new Graphene.Vec4().init(b[0], b[1], b[2], 0));
+        const blur = style['blur-radius'] * ICON / REAL_ICON;
+        if (blur > 0.5)
+            snapshot.push_blur(blur);
+        this._paintBehind(snapshot, w, h, isStatic);
+        if (blur > 0.5)
+            snapshot.pop();
+        snapshot.pop();
+        // Menus: o véu de leitura.
+        if (this._surface && style.veil > 0) {
+            const veil = this._style.dark ? rgba(30 / 255, 30 / 255, 33 / 255, style.veil) : rgba(1, 1, 1, style.veil);
+            snapshot.append_color(veil, rect(x, y, dw, dh));
+        }
+        snapshot.pop();
+        snapshot.pop();
+
+        const cr = snapshot.append_cairo(rect(x - 2, y - 2, dw + 4, dh + 4));
+        if (style['liquid-glass']) {
+            const angle = (style['liquid-glare-angle'] ?? -60) * Math.PI / 180;
+            const light = [Math.cos(angle), Math.sin(angle)];
+            cr.setLineWidth(1.2);
+            for (const [ax, ay, bx, by, nx, ny] of this._perimeter(x + 0.6, y + 0.6, dw - 1.2, dh - 1.2, r)) {
+                const lit = nx * light[0] + ny * light[1];
+                const facing = style['liquid-two-sided'] ? Math.abs(lit) : Math.max(lit, 0);
+                const glare = Math.min(1, style['liquid-glare'] * 0.7 * Math.pow(facing, 1.5) * style['liquid-intensity']);
+                const shade = style['liquid-edge-shadow'] * (1 - facing) * 0.5;
+                if (glare > 0.01) {
+                    cr.setSourceRGBA(1, 1, 1, glare);
+                } else if (shade > 0.01) {
+                    cr.setSourceRGBA(0, 0, 0, shade * 0.6);
+                } else {
+                    continue;
+                }
+                cr.moveTo(ax, ay);
+                cr.lineTo(bx, by);
+                cr.stroke();
+            }
+        }
+        if (style.border) {
+            const [br, bg, bb, ba] = parseColor(style['border-color']);
+            cr.setSourceRGBA(br, bg, bb, ba);
+            cr.setLineWidth(1);
+            this._roundedPath(cr, x + 0.5, y + 0.5, dw - 1, dh - 1, r);
+            cr.stroke();
+        }
+        cr.$dispose();
+
+        if (this._surface) {
+            // Linhas de um menu, para ver o texto sobre o vidro.
+            const ink = this._style.dark ? rgba(1, 1, 1, 0.85) : rgba(0, 0, 0, 0.8);
+            for (let i = 0; i < 5; i++)
+                snapshot.append_color(ink, rect(x + 18, y + 18 + i * ((dh - 30) / 5), dw * (0.35 + 0.1 * (i % 3)), 5));
+            return;
+        }
+        let ix = x + 11;
+        for (const icon of this._icons) {
+            if (!icon) {
+                snapshot.append_color(rgba(1, 1, 1, 0.35), rect(ix + 6 - 0.5, y + 15, 1, ICON - 8));
+                ix += 12;
+                continue;
+            }
+            snapshot.save();
+            snapshot.translate(new Graphene.Point({x: ix, y: y + 11}));
+            icon.snapshot(snapshot, ICON, ICON);
+            snapshot.restore();
+            ix += ICON + 9;
+        }
     }
 
     _roundedPath(cr, x, y, w, h, r) {
