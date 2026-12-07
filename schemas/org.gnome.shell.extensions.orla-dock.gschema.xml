@@ -413,6 +413,27 @@
       <default>0.3</default>
       <summary>Opacity of the separators</summary>
     </key>
+    <key name="blur-material" type="s">
+      <default>'follow-aero'</default>
+      <summary>Glass material</summary>
+      <description>follow-aero (the Aero Blur material, when it is active), glass, liquid, aero-&lt;look&gt; (an Aero Blur ready-made style) or aero-preset:&lt;id&gt; (a style saved in Aero Blur).</description>
+    </key>
+    <key name="blur-liquid-preset" type="s">
+      <default>'neutral'</default>
+      <summary>Liquid Glass preset: neutral, light, dark or custom</summary>
+    </key>
+    <key name="blur-liquid-style" type="s">
+      <default>'{}'</default>
+      <summary>Liquid Glass custom values (JSON, Aero Blur style keys)</summary>
+    </key>
+    <key name="blur-quality" type="s">
+      <default>'balanced'</default>
+      <summary>Glass quality: high, balanced or economy</summary>
+    </key>
+    <key name="blur-surfaces" type="s">
+      <default>'{}'</default>
+      <summary>Glass of the menus and popups (JSON: per surface, follow the Dock or an own material)</summary>
+    </key>
     <key name="debug-layout" type="b">
       <default>false</default>
       <summary>Debug: check that the glass matches the dock contents</summary>
