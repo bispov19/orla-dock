@@ -2594,7 +2594,215 @@ async function testStripe(settings) {
     await sleep(300);
 }
 
+
+// ---------- Materiais: Vidro, Liquid Glass, os estilos do Aero Blur ----------
+
+const MATERIALS = ['glass', 'liquid', 'aero-standard', 'aero-glass', 'aero-simple', 'aero-acrylic', 'aero-dark',
+    'aero-mist', 'follow-aero'];
+
+/** Quanto o vidro difere do papel de parede (0 = não há vidro). */
+async function glassContrast(name) {
+    await screenshot(name);
+    const d = manager()._docks[0];
+    const pix = GdkPixbuf.Pixbuf.new_from_file(`${OUT}/${name}.png`);
+    const scale = pix.get_width() / global.stage.width;
+    const data = pix.get_pixels(), stride = pix.get_rowstride(), n = pix.get_n_channels();
+    const [sx, sy] = d._skin.get_transformed_position();
+    const [sw, sh] = d._skin.get_transformed_size();
+    const at = (x, y) => {
+        const o = Math.floor(y * scale) * stride + Math.floor(x * scale) * n;
+        return [data[o], data[o + 1], data[o + 2]];
+    };
+    // Na faixa de cima da dock (sem ícones) contra logo acima dela.
+    let diff = 0, count = 0;
+    for (let x = sx + 30; x < sx + sw - 30; x += 9) {
+        const inside = at(x, sy + 4), outside = at(x, sy - 8);
+        diff += Math.abs(inside[0] - outside[0]) + Math.abs(inside[1] - outside[1]) + Math.abs(inside[2] - outside[2]);
+        count++;
+    }
+    return diff / Math.max(1, count) / 3;
+}
+
+async function testMaterials(settings) {
+    Main.overview.hide();
+    const iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    iface.set_boolean('enable-hot-corners', false);
+    settings.set_boolean('blur-enabled', true);
+    await sleep(1200);
+    const dock = () => manager()._docks[0];
+    const effect = () => dock()._blurEffect;
+    const aero = () => Main.extensionManager.lookup('aero-blur@bispov19');
+    const aeroOn = () => aero()?.state === 1;
+    let errors = 0;
+    const errorId = global.stage.connect('after-paint', () => {});
+    void errorId;
+
+    for (const id of MATERIALS) {
+        settings.set_string('blur-material', id);
+        await sleep(500);
+        const fx = effect();
+        const wantAero = id === 'follow-aero' ? aeroOn() : id !== 'glass';
+        const program = fx._program;
+        const ok = (program === 'orla') === !wantAero && fx._fade === null;
+        const seen = await glassContrast(`material-${id}`);
+        const css = dock()._skin.get_style() ?? '';
+        const cleanSkin = !wantAero || /background-color: transparent/.test(css);
+        check(ok && seen > 1.5 && cleanSkin,
+            `material ${id}: ${wantAero ? 'estilo do Aero Blur' : 'vidro clássico'} desenhado (contraste ${seen.toFixed(1)})`);
+    }
+
+    // Trocar muitas vezes seguidas: a transição recomeça de onde está e termina.
+    for (let i = 0; i < 24; i++) {
+        settings.set_string('blur-material', MATERIALS[i % MATERIALS.length]);
+        await sleep(i % 3 ? 40 : 120);
+    }
+    settings.set_string('blur-material', 'liquid');
+    await sleep(500);
+    check(effect()._fade === null && effect()._program !== 'orla', 'material: 24 trocas seguidas terminam no escolhido, sem transição pendurada');
+
+    // Presets do Liquid Glass mudam os valores enviados ao shader.
+    const brightness = () => effect()._material.style.brightness;
+    const seen = {};
+    for (const preset of ['neutral', 'light', 'dark']) {
+        settings.set_string('blur-liquid-preset', preset);
+        await sleep(250);
+        seen[preset] = brightness();
+    }
+    settings.set_string('blur-liquid-style', JSON.stringify({brightness: 1.3, 'liquid-intensity': 0.4}));
+    settings.set_string('blur-liquid-preset', 'custom');
+    await sleep(250);
+    check(seen.light > seen.neutral && seen.dark < seen.neutral && brightness() === 1.3,
+        `Liquid Glass: claro ${seen.light}, neutro ${seen.neutral}, escuro ${seen.dark}, personalizado ${brightness()}`);
+    settings.reset('blur-liquid-style');
+    settings.reset('blur-liquid-preset');
+
+    // Qualidade.
+    settings.set_string('blur-quality', 'economy');
+    await sleep(250);
+    const eco = effect()._quality;
+    settings.set_string('blur-quality', 'high');
+    await sleep(250);
+    check(eco.maxDownscale === 8 && !eco.dispersion && effect()._quality.dispersion, 'qualidade: econômica e alta chegam ao efeito');
+    settings.reset('blur-quality');
+
+    // A gravação de uma área continua igual à tela (a "lista"), com Liquid Glass.
+    settings.set_string('blur-material', 'liquid');
+    await sleep(500);
+
+    // Superfícies: um vidro só, com aero-blur-skip.
+    // Um vidro LIGADO só, o da Orla (o Aero Blur deixa o dele desligado ali).
+    const skipOk = actor => {
+        const on = actor.get_effects().filter(e => e.enabled && /glass|blur/i.test(`${e.get_name()} ${e.constructor.name}`));
+        return actor.has_style_class_name('aero-blur-skip') && on.length <= 1 &&
+            actor.get_effects().filter(e => e.get_name() === 'orla-surface-glass').length === 1 &&
+            !actor.get_effect('aero-blur-glass')?.enabled;
+    };
+    dock().openDockMenu(dock()._skin);
+    await sleep(500);
+    const box = dock()._menu?.box;
+    check(Boolean(box) && skipOk(box), `menu de clique direito: um vidro só (${box?.get_style_class_name()})`);
+    dock()._menu?.close();
+    await sleep(400);
+    const tooltip = dock()._tooltip;
+    check(skipOk(tooltip), 'rótulo: um vidro só');
+    const stack = dock().getItems().find(i => i.openPopup);
+    if (stack) {
+        settings.set_enum('stack-view', 1);
+        await sleep(300);
+        stack.openPopup();
+        await sleep(600);
+        const panel = stack._popup?._content ?? null;
+        const glassed = [];
+        const walk = a => {
+            if (a.get_effects?.().some(e => e.get_name() === 'orla-surface-glass'))
+                glassed.push(a);
+            a.get_children().forEach(walk);
+        };
+        walk(Main.uiGroup);
+        check(glassed.some(a => a.has_style_class_name?.('orla-stack-panel')), `pilha em grade: vidro no painel (${glassed.length})`);
+        stack.closePopup();
+        await sleep(500);
+        settings.reset('stack-view');
+        void panel;
+    }
+
+    // Por superfície: "personalizar" o menu com outro material.
+    settings.set_string('blur-surfaces', JSON.stringify({menus: {follow: false, material: 'aero-acrylic'}}));
+    await sleep(300);
+    dock().openDockMenu(dock()._skin);
+    await sleep(500);
+    const menuFx = dock()._menu?.box.get_effect('orla-surface-glass');
+    check(menuFx?._material?.id === 'aero-acrylic', `menu personalizado: ${menuFx?._material?.id}`);
+    dock()._menu?.close();
+    await sleep(400);
+    settings.reset('blur-surfaces');
+
+    // Com o Aero Blur: seguir ele, e trocar quando ele liga e desliga.
+    if (aero()) {
+        settings.set_string('blur-material', 'follow-aero');
+        await sleep(500);
+        const withAero = effect()._program !== 'orla';
+        await Main.extensionManager.disableExtension('aero-blur@bispov19');
+        await sleep(800);
+        const without = effect()._program === 'orla';
+        await Main.extensionManager.enableExtension('aero-blur@bispov19');
+        await sleep(1000);
+        const back = effect()._program !== 'orla';
+        check(withAero && without && back, `seguir o Aero Blur: ligado ${withAero}, desligado vira vidro clássico ${without}, de volta ${back}`);
+        dock().openDockMenu(dock()._skin);
+        await sleep(500);
+        const mb = dock()._menu?.box;
+        check(Boolean(mb) && !mb.has_style_class_name('aero-blur-glass') && skipOk(mb),
+            'com o Aero Blur ativo, o menu da dock tem só o vidro da Orla');
+        dock()._menu?.close();
+        await sleep(400);
+    }
+
+    // Quadros com Liquid Glass na ampliação e com menu aberto.
+    settings.set_string('blur-material', 'liquid');
+    settings.set_int('icon-size', 96);
+    await sleep(1200);
+    const pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    const [sx, sy] = dock()._skin.get_transformed_position();
+    const [sw, sh] = dock()._skin.get_transformed_size();
+    const work = [];
+    let began = 0;
+    const a = global.stage.connect('before-update', () => (began = GLib.get_monotonic_time()));
+    const b = global.stage.connect('after-paint', () => began && work.push((GLib.get_monotonic_time() - began) / 1000));
+    for (let round = 0; round < 4; round++) {
+        for (let i = 0; i <= 40; i++) {
+            const k = round % 2 ? 1 - i / 40 : i / 40;
+            pointer.notify_absolute_motion(GLib.get_monotonic_time(), sx + 20 + (sw - 40) * k, sy + sh / 2);
+            await sleep(10);
+        }
+    }
+    pointer.notify_absolute_motion(GLib.get_monotonic_time(), sx + sw / 2, sy - 300);
+    await sleep(600);
+    dock().openDockMenu(dock()._skin);
+    await sleep(500);
+    dock()._menu?.close();
+    await sleep(500);
+    global.stage.disconnect(a);
+    global.stage.disconnect(b);
+    work.sort((x, y) => x - y);
+    check(work.filter(v => v > 16.6).length === 0,
+        `Liquid Glass, ícone 96: ${work.length} quadros, p99 ${work[Math.floor(work.length * 0.99)]?.toFixed(1)} ms, pior ${work.at(-1)?.toFixed(1)} ms`);
+
+    for (const key of ['blur-material', 'icon-size', 'blur-enabled'])
+        settings.reset(key);
+    iface.reset('enable-hot-corners');
+    await sleep(800);
+    void errors;
+}
+
 async function run() {
+    if (GLib.getenv('ORLA_TEST_ONLY') === 'materials') {
+        await sleep(3000);
+        await testMaterials(orla().stateObj.getSettings());
+        log('DONE');
+        return;
+    }
     if (GLib.getenv('ORLA_TEST_ONLY') === 'stripe') {
         await testStripe(orla().stateObj.getSettings());
         log('DONE');
@@ -2647,6 +2855,7 @@ async function run() {
     await testGlassFit(settings, {scales: [1.3333], sizes: [32, 64]});
     await testGlassTransitions(settings);
     await testMagnifierExit(settings, {positions: ['bottom'], sizes: [64]});
+    await testMaterials(settings);
     if (!QUICK)
         await testAllSettings(settings);
     await testDisableEnable();
