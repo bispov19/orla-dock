@@ -16,11 +16,13 @@
 // $ORLA_TEST_OUT.
 
 import Clutter from 'gi://Clutter';
+import Cogl from 'gi://Cogl';
 import GdkPixbuf from 'gi://GdkPixbuf';
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import St from 'gi://St';
 import Meta from 'gi://Meta';
+import Mtk from 'gi://Mtk';
 import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -2454,6 +2456,41 @@ function dumpDock(tag) {
     log('INFO', `DUMP ${tag} skin @${sx.toFixed(0)},${sy.toFixed(0)} ${sw.toFixed(0)}x${sh.toFixed(0)}\n${rows.join('\n')}`);
 }
 
+/**
+ * O que está DE FATO no framebuffer da tela, sem repintar (uma captura comum
+ * repinta tudo e esconderia restos de pintura). Copia a área da dock do
+ * framebuffer do monitor logo depois de um quadro.
+ */
+async function rawShot(name, box) {
+    const view = global.stage.peek_stage_views()[0];
+    const fb = view.get_framebuffer();
+    const scale = view.get_scale();
+    const [x, y, w, h] = box.map(v => Math.round(v * scale));
+    const cogl = global.stage.context.get_backend().get_cogl_context();
+    const tex = Cogl.Texture2D.new_with_size(cogl, w, h);
+    const off = Cogl.Offscreen.new_with_texture(tex);
+    off.allocate();
+    await new Promise(resolve => {
+        const id = global.stage.connect('after-paint', () => {
+            global.stage.disconnect(id);
+            fb.blit(off, x, y, 0, 0, w, h);
+            resolve();
+        });
+        global.stage.queue_redraw_with_clip?.(new Mtk.Rectangle({x: 0, y: 0, width: 1, height: 1})) ??
+            Main.panel.queue_redraw();
+    });
+    const file = Gio.File.new_for_path(`${OUT}/${name}.png`).replace(null, false, Gio.FileCreateFlags.NONE, null);
+    await new Promise(resolve => Shell.Screenshot.composite_to_stream(tex, 0, 0, w, h, 1, null, 0, 0, 1, file, (_o, r) => {
+        try {
+            Shell.Screenshot.composite_to_stream_finish(r);
+        } catch (e) {
+            log('INFO', `raw ${e.message}`);
+        }
+        resolve();
+    }));
+    file.close(null);
+}
+
 async function testStripe(settings) {
     void settings;
     if (GLib.getenv('ORLA_TEST_SCALES'))
@@ -2471,6 +2508,9 @@ async function testStripe(settings) {
     move([global.stage.width / 2, 200]);
     await sleep(1500);
     dumpDock('repouso');
+    const rawBox = () => { const [ax, ay] = d()._skin.get_transformed_position(); return [Math.max(0, ax - 160), ay - 150, Math.min(global.stage.width, d()._skin.width + 320), 150 + d()._skin.height + 20]; };
+    const fixedBox = rawBox();
+    await rawShot('raw-1-repouso', fixedBox);
     await screenshot('lista-1-repouso');
     // Como o OneShot grava: só uma ÁREA da tela.
     const area = async name => {
@@ -2521,6 +2561,7 @@ async function testStripe(settings) {
         move([sx + sw * (0.05 + 0.9 * i / 60), sy + sh / 2]);
         await sleep(15);
     }
+    await rawShot('raw-2-hover', fixedBox);
     await sleep(500);
     await area('lista-2-area-hover');
     dumpDock('hover');
@@ -2528,17 +2569,29 @@ async function testStripe(settings) {
     move([global.stage.width / 2, 200]);
     await sleep(1500);
     dumpDock('depois');
+    await rawShot('raw-3-depois', fixedBox);
     await screenshot('lista-3-depois');
     const win = await openWindow();
     await sleep(1500);
+    await rawShot('raw-4-janela', fixedBox);
     await screenshot('lista-4-janela');
     win?.maximize();
     await sleep(2000);
     dumpDock('maximizada');
+    await rawShot('raw-5-maximizada', fixedBox);
     await screenshot('lista-5-maximizada');
     win?.delete(global.get_current_time());
     await sleep(1500);
+    await rawShot('raw-6-fechada', fixedBox);
     await screenshot('lista-6-fechada');
+    // O diagnóstico do modo debug grava o framebuffer real e a lista de atores.
+    orla().stateObj.getSettings().set_boolean('debug-layout', true);
+    await sleep(4500);
+    const dir = GLib.build_filenamev([GLib.get_user_cache_dir(), 'orla-dock', 'diagnostico']);
+    const ok = GLib.file_test(`${dir}/tela-0.png`, GLib.FileTest.EXISTS) && GLib.file_test(`${dir}/tela-0.json`, GLib.FileTest.EXISTS);
+    check(ok, `lista: o diagnóstico grava a tela real e os atores (${dir})`);
+    orla().stateObj.getSettings().set_boolean('debug-layout', false);
+    await sleep(300);
 }
 
 async function run() {
