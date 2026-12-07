@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.1.1
+
+### Corrigido
+- **A faixa colorida na borda da dock**, com qualquer material. O GNOME redesenha só o trecho da
+  tela que mudou (um ícone no hover). Fora dele, a tela ainda tem o quadro anterior, com os ícones,
+  e o vidro copiava dali: as cores dos ícones entravam no desfoque e a lente da borda as juntava
+  numa faixa. Agora, num redesenho parcial, o vidro reaproveita o último vidro certo e a dock
+  inteira é redesenhada no quadro seguinte.
+- **O nome do app acima do ícone saía embaralhado** (listras e pedaços de ícones no lugar do
+  texto). O GNOME pinta todo rótulo numa textura à parte, onde o vidro não enxerga a tela; e o
+  texto passava pela lente do Liquid Glass. Agora o rótulo se pinta direto na tela, o texto vai por
+  cima do vidro, intacto, e o vidro aparece junto com ele na animação.
+- A cor do texto dos rótulos, pilhas e prévias segue o material escolhido (texto escuro num
+  material claro), e o véu de leitura segue a cor real do texto de cada superfície: nunca mais
+  texto branco sobre vidro claro.
+
 ## 2.1.0
 
 ### Novo
