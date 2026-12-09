@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.1
+
+### Corrigido
+- **O leque volta a abrir e fechar como na 2.2.0**: o mesmo arco com a inclinação leve do macOS e o
+  mesmo movimento (os itens saem de trás do ícone da pilha, em cascata, numa linha do tempo só). A
+  versão 2.3.0 tinha trocado esse movimento por um que cresce a partir do ícone, menos fluido. As
+  miniaturas nítidas da 2.3.0 continuam (com a margem transparente, ficam lisas mesmo inclinadas).
+
 ## 2.3.0
 
 ### Melhorado
@@ -7,12 +15,7 @@
   preparada uma vez, em segundo plano, com cantos arredondados, contorno fino e sombra leve, e
   guardada em `~/.cache/orla-dock/thumbnails` (refeita só quando o arquivo muda). Arquivos que
   ainda não tinham miniatura (nunca abertos no Arquivos) ganham uma, gerada pelo GNOME.
-- **Leque organizado**: nada mais fica girado (o texto e as miniaturas giradas perdiam nitidez e
-  ficavam serrilhados); os ícones seguem um arco suave, com a mesma distância entre todos, e o
-  leque inteiro se ajusta para caber na tela.
-- **Leque abrindo e fechando em cascata**: cada item sai do ícone da pilha crescendo e aparecendo,
-  o de cima primeiro, e nunca se sobrepõe a outro em nenhum quadro; fechar é o mesmo movimento ao
-  contrário.
+- Leque sem rotação e com abertura que cresce a partir do ícone (desfeito na 2.3.1).
 - **Rótulo sem pulos**: aparece com fade subindo um pouquinho, desliza de um ícone para o outro em
   vez de sumir e reaparecer, e acompanha o ícone durante a ampliação.
 - **Ampliação ao entrar e sair da dock** começa suave (sem o salto do primeiro quadro) e volta ao
