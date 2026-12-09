@@ -94,7 +94,7 @@ Uma dock para o GNOME Shell inspirada na Dock do macOS: ampliação dos ícones 
 - **Janelas ocultas:** padrões de classe de janela (com `*`) que a dock ignora.
 
 **Recursos do macOS**
-- Stacks em grade, leque ou lista. Como no macOS, enquanto a pilha está aberta o ícone vira um quadrado com a seta para baixo, e o topo do leque mostra "Abrir em Downloads" (o nome da pasta).
+- Stacks em grade, leque ou lista. Como no macOS, enquanto a pilha está aberta o ícone vira um quadrado com a seta para baixo, e o topo do leque mostra "Abrir em Downloads" (o nome da pasta). As miniaturas de imagens, PDFs e documentos são preparadas em segundo plano, nítidas, com cantos arredondados e sombra leve (geradas pelo GNOME quando o arquivo ainda não tem uma), e guardadas em `~/.cache/orla-dock/thumbnails`.
 - **Arrastar arquivos das Stacks:** solte no ícone de um app para abrir com ele, na Lixeira para apagar, ou sobre a janela de qualquer app: o arquivo é copiado, a janela vem para a frente e é só colar com Ctrl+V (veja as limitações). Solto num lugar vazio, ele volta voando para a pilha. O clique simples continua abrindo o arquivo.
 - **Locais:** Pasta pessoal, Downloads, Documentos, Imagens, Vídeos e Música, cada um com o seu liga/desliga, além de outras pastas a gosto.
 - **USB e outras unidades** aparecem só enquanto estão conectadas (com Ejetar/Desmontar).
@@ -248,6 +248,10 @@ journalctl -f -o cat /usr/bin/gjs
 | `lib/surfaceGlass.js` | O vidro dos menus e popups da dock |
 | `lib/diagnostics.js` | Modo debug: o framebuffer real em volta da dock |
 | `lib/stacks.js` | Stacks (grade, leque, lista) |
+| `lib/thumbnails.js` | Miniaturas dos arquivos das Stacks (geradas, arredondadas e guardadas em cache) |
+| `lib/tooltip.js` | O rótulo com o nome do app (aparece, desliza entre os ícones, acompanha a ampliação) |
+| `lib/popupMotion.js` | Durações, curvas e cascata de todas as animações de popups, leque e rótulo |
+| `lib/damage.js` | O que mudou na tela e onde (o vidro reaproveita o desfoque quando nada mudou atrás) |
 | `lib/trash.js` | Lixeira |
 | `lib/windowPreviews.js` | Miniaturas ao vivo |
 | `lib/launcherEntry.js` | Contadores e progresso via D-Bus |
