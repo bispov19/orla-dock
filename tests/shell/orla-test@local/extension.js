@@ -3177,6 +3177,57 @@ async function testFeel(settings) {
     check(withThumb.length === previews.length, 'imagens e PDFs do leque mostram a miniatura');
     check(outside === 0, 'o leque cabe na tela');
 
+    // ---- Leque aberto com o ícone ampliado (clique de verdade) ----
+    // Tem que nascer no mesmo lugar que com a dock em repouso: rente à
+    // dock, sem o vão de um "arquivo fantasma", e com todos os arquivos.
+    const firstOf = () => {
+        const items = stack()._popup._fanItems;
+        return {y: items[0].button.y, x: items[0].button.x, count: items.length};
+    };
+    stack().openPopup();
+    await sleep(800);
+    const calm = firstOf();
+    const skinTop = boxOf(d()._skin).y;
+    const firstBottom = calm.y + stack()._popup._fanItems[0].button.height;
+    stack().closePopup();
+    await sleep(800);
+    const ib = boxOf(stack()._iconBin);
+    await mouse.moveAndSettle(ib.x + ib.w / 2, ib.y + ib.h / 2);
+    await sleep(600);
+    const zoomed = d()._magnifier.peak;
+    await mouse.click(ib.x + ib.w / 2, ib.y + ib.h / 2);
+    await sleep(900);
+    const hot = firstOf();
+    stack().closePopup();
+    await sleep(800);
+    const expected = Math.min(12, 16) + 1;
+    log('INFO', `FEEL leque com o ícone ampliado (${zoomed.toFixed(2)}×): 1º item em y=${hot.y} ` +
+        `(em repouso y=${calm.y}), ${hot.count} itens (esperado ${expected}), ` +
+        `vão até a dock ${(skinTop - firstBottom).toFixed(0)} px`);
+    check(zoomed > 1.2 && Math.abs(hot.y - calm.y) <= 1 && Math.abs(hot.x - calm.x) <= 1,
+        'o leque abre no mesmo lugar com o ícone ampliado (sem "arquivo fantasma")');
+    check(hot.count === expected && calm.count === expected, 'o leque mostra todos os arquivos que cabem');
+    check(skinTop - firstBottom >= 0 && skinTop - firstBottom <= 24, 'o primeiro item do leque fica rente à dock');
+    // A grade, do mesmo jeito.
+    settings.set_enum('stack-view', 1);
+    stack().openPopup();
+    await sleep(800);
+    const gridCalm = stack()._popup._content.get_position();
+    stack().closePopup();
+    await sleep(800);
+    await mouse.moveAndSettle(ib.x + ib.w / 2, ib.y + ib.h / 2);
+    await sleep(600);
+    await mouse.click(ib.x + ib.w / 2, ib.y + ib.h / 2);
+    await sleep(900);
+    const gridHot = stack()._popup._content.get_position();
+    stack().closePopup();
+    await sleep(800);
+    settings.set_enum('stack-view', 2);
+    check(Math.abs(gridHot[1] - gridCalm[1]) <= 1 && Math.abs(gridHot[0] - gridCalm[0]) <= 1,
+        `a grade abre no mesmo lugar com o ícone ampliado (y ${gridHot[1]} / ${gridCalm[1]})`);
+    await mouse.moveAndSettle(ib.x, ib.y - 300);
+    await sleep(800);
+
     // ---- Rótulo e bordas da dock passando o mouse ----
     const items = d().getItems().filter(i => i.labelText);
     const first = boxOf(items[0]._iconBin), last = boxOf(items.at(-1)._iconBin);
