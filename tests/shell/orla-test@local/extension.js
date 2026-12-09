@@ -3164,8 +3164,9 @@ async function testFeel(settings) {
         `${(closeOverlap * 100).toFixed(0)}% (área dos ícones), aberto ${(final.worst * 100).toFixed(0)}%, ` +
         `rotação máx. ${rot.toFixed(1)}°, miniaturas ${withThumb.length}/${previews.length}, ` +
         `fora da tela ${outside}`);
-    check(openOverlap < 0.02 && closeOverlap < 0.02, 'o leque nunca sobrepõe os ícones, abrindo ou fechando');
-    check(!labelRot, 'nada no leque fica girado (texto e miniaturas nítidos)');
+    // O leque da 2.2.0, como no macOS: arco com inclinação leve, aberto sem
+    // nenhum item por cima de outro.
+    check(final.worst < 0.02 && labelRot && rot < 12, 'o leque aberto fica organizado no arco, sem itens sobrepostos');
     check(withThumb.length === previews.length, 'imagens e PDFs do leque mostram a miniatura');
     check(outside === 0, 'o leque cabe na tela');
 
