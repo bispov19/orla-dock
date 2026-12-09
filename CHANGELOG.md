@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.3.2
+
+### Corrigido
+- **O leque volta ao movimento original (2.1.1)**: todos os itens saem juntos de trás do ícone da
+  pilha e cada um acima leva um pouco mais (220 ms o primeiro, +18 ms por item), desacelerando ao
+  chegar e girando aos poucos até a inclinação dele; fechar é o mesmo movimento ao contrário, e o
+  ícone da pilha volta junto com o leque. A 2.2.0 tinha espremido tudo em 200 ms com atraso entre
+  os itens: o de cima atravessava a tela em menos de 100 ms, rápido e aos trancos. O leque continua
+  pronto antes do clique (abre no mesmo quadro) e com as miniaturas nítidas.
+- **Grade e lista voltam a sair da dock como na 2.1.1**: crescem de 92% até o tamanho cheio a partir
+  do ícone da pilha, aparecendo junto (180 ms), e encolhem do mesmo jeito ao fechar. Na 2.2.0 elas
+  só apareciam em fade, sem a sensação de sair do ícone.
+
 ## 2.3.1
 
 ### Corrigido
