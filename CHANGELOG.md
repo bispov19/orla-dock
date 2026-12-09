@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.2.0
+
+### Melhorado
+- **Popups mais suaves** (pilhas em leque, grade e lista, menus de clique direito, prévias de
+  janelas, rótulos, Menu Iniciar), com qualquer material de vidro:
+  - As pilhas são criadas uma vez e reaproveitadas: o conteúdo fica pronto em segundo plano e só
+    é refeito quando os arquivos mudam. Antes, a grade de uma pasta com 200 arquivos era montada
+    a cada clique (cerca de 54 ms, quadros travados); agora abre em cerca de 7 ms.
+  - Os popups com vidro animam só a opacidade: o desfoque tem o tamanho final desde o primeiro
+    quadro e não é refeito enquanto o popup cresce. O leque usa uma única linha do tempo para
+    todos os ícones (deslocamento e opacidade), com atraso curto entre eles.
+  - Os mesmos tempos em todos os popups e no AeroTask e no Aero Blur: 200 ms para abrir,
+    150 ms para fechar. Abrir e fechar rápido cancela a animação anterior, sem sobras. Segue a
+    opção de animações do GNOME.
+  - O vidro guarda o desfoque e só o refaz quando algo muda atrás dele (uma janela, o fundo,
+    a área de trabalho): um popup abrindo por cima da dock não faz a dock refazer o vidro.
+
 ## 2.1.1
 
 ### Corrigido
