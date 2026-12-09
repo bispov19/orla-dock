@@ -2803,12 +2803,8 @@ async function testMaterials(settings) {
 async function tooltipText(name, item) {
     const d = manager()._docks[0];
     const tip = d._tooltip;
-    d._tooltipItem = item;
-    tip.remove_all_transitions();
-    tip.text = 'Thunderbird Mail';
-    tip.opacity = 255;
-    tip.show();
-    d._positionTooltip();
+    d._tip.hide({animate: false});
+    d._tip.show({labelText: 'Thunderbird Mail', _iconBin: item._iconBin});
     await sleep(350);
     const [x, y] = tip.get_transformed_position();
     const [w, h] = tip.get_transformed_size();
@@ -3048,6 +3044,194 @@ async function measureOpen(name, open, close, {wait = 450} = {}) {
         p95: sorted[Math.floor(sorted.length * 0.95)] ?? 0, worst: sorted.at(-1) ?? 0, copied, dockCopied};
 }
 
+/**
+ * Uma pasta parecida com Downloads: imagens (fotos de lados diferentes), PDFs
+ * e outros arquivos, com nomes longos. Devolve a URI.
+ */
+function makeDownloadsLike(dir, count = 16) {
+    GLib.mkdir_with_parents(dir, 0o755);
+    const pdf = '%PDF-1.1\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n' +
+        '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n' +
+        '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 400]/Contents 4 0 R/Resources<<>> >>endobj\n' +
+        '4 0 obj<</Length 44>>stream\n0.9 0.2 0.2 rg 20 20 260 360 re f\nendstream endobj\n' +
+        'trailer<</Root 1 0 R>>\n%%EOF\n';
+    for (let i = 0; i < count; i++) {
+        const kind = i % 4;
+        const name = [`Foto das férias de verão número ${i}.png`, `Relatório trimestral ${i}.pdf`,
+            `nota-${i}.txt`, `WhatsApp Image 2026-12-0${i % 9} at 07.14.${i}.png`][kind];
+        const path = `${dir}/${name}`;
+        if (kind === 0 || kind === 3) {
+            const [w, h] = kind === 0 ? [1600, 1000] : [900, 1600];
+            const pixbuf = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, false, 8, w, h);
+            pixbuf.fill((((i * 0x3a5f17) & 0xffffff) * 256 + 0xff) >>> 0);
+            // Listras finas: o serrilhado aparece na captura.
+            for (let y = 0; y < h; y += 40)
+                pixbuf.new_subpixbuf(0, y, w, 6).fill(0xffffffff);
+            pixbuf.savev(path, 'png', [], []);
+        } else {
+            GLib.file_set_contents(path, kind === 1 ? pdf : `${i}\n`);
+        }
+        // Um segundo de diferença: a ordem por data é estável.
+        GLib.spawn_command_line_sync(`touch -d @${1700000000 + i} "${path}"`);
+    }
+    return Gio.File.new_for_path(dir).get_uri();
+}
+
+/** Grava, a cada quadro pintado, o que `sample()` devolve. */
+function recordFrames(sample) {
+    const frames = [];
+    const id = global.stage.connect('after-paint', () => frames.push(sample()));
+    return () => {
+        global.stage.disconnect(id);
+        return frames;
+    };
+}
+
+const boxOf = actor => {
+    const e = actor.get_transformed_extents();
+    return {x: e.origin.x, y: e.origin.y, w: e.size.width, h: e.size.height};
+};
+const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
+    Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+
+/**
+ * O que se sente usando a dock: o leque (sobreposição, rotação, nitidez das
+ * miniaturas) e o rótulo e as bordas da dock passando o mouse.
+ */
+async function testFeel(settings) {
+    Main.overview.hide();
+    new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).set_boolean('enable-hot-corners', false);
+    settings.set_boolean('blur-enabled', true);
+    settings.set_string('blur-material', 'liquid');
+    settings.set_enum('stack-view', 2);
+    const uri = makeDownloadsLike(`${OUT}/downloads-like`);
+    settings.set_strv('stack-folders', [uri]);
+    // Com uma janela aberta, como no uso real (o app ganha prévias).
+    await openWindow();
+    await sleep(3000);
+    const d = () => manager()._docks[0];
+    const stack = () => d().getItems().find(i => i.key === `stack:${uri}`);
+    const mouse = new VirtualPointer();
+
+    // ---- Leque ----
+    const fanItems = () => (stack()._popup?._fanItems ?? []).map(f => f.button);
+    const fanSample = () => {
+        const buttons = fanItems().filter(b => b.mapped && b.get_paint_opacity() > 8);
+        const boxes = buttons.map(b => ({...boxOf(b), icon: boxOf(b.get_child().get_last_child())}));
+        let worst = 0;
+        for (let i = 0; i < boxes.length; i++) {
+            for (let j = i + 1; j < boxes.length; j++) {
+                const a = boxes[i].icon, b = boxes[j].icon;
+                worst = Math.max(worst, overlap(a, b) / Math.max(1, Math.min(a.w * a.h, b.w * b.h)));
+            }
+        }
+        return {worst, shown: buttons.length, rot: Math.max(0, ...fanItems().map(b => Math.abs(b.rotation_angle_z)))};
+    };
+    const fanStats = [];
+    for (let run = 0; run < 3; run++) {
+        const stop = recordFrames(fanSample);
+        stack().openPopup();
+        await sleep(600);
+        const open = stop();
+        if (run === 0)
+            await screenshot('feel-leque-aberto');
+        const stop2 = recordFrames(fanSample);
+        stack().closePopup();
+        await sleep(600);
+        const close = stop2();
+        fanStats.push({open, close});
+    }
+    const maxOf = (frames, key) => Math.max(0, ...frames.map(f => f[key]));
+    const openOverlap = Math.max(...fanStats.map(s => maxOf(s.open, 'worst')));
+    const closeOverlap = Math.max(...fanStats.map(s => maxOf(s.close, 'worst')));
+    const rot = Math.max(...fanStats.map(s => maxOf(s.open, 'rot')));
+    const final = fanStats[0].open.at(-1);
+    // Miniaturas: quantos arquivos de imagem/PDF mostram a miniatura.
+    stack().openPopup();
+    await sleep(700);
+    const previews = fanItems().filter(b => b._entry && /\.(png|pdf)$/.test(b._entry.name));
+    const withThumb = previews.filter(b => {
+        const icon = b.get_child().get_last_child();
+        return icon.gicon instanceof Gio.FileIcon && !icon.gicon.get_file().get_path().endsWith('.svg');
+    });
+    const labelRot = fanItems().some(b => b.rotation_angle_z !== 0);
+    const fanBox = fanItems().map(boxOf);
+    const m = d().monitor;
+    const outside = fanBox.filter(b => b.x < m.x || b.x + b.w > m.x + m.width || b.y < m.y).length;
+    stack().closePopup();
+    await sleep(600);
+    log('INFO', `FEEL leque: sobreposição máx. abrindo ${(openOverlap * 100).toFixed(0)}% / fechando ` +
+        `${(closeOverlap * 100).toFixed(0)}% (área dos ícones), aberto ${(final.worst * 100).toFixed(0)}%, ` +
+        `rotação máx. ${rot.toFixed(1)}°, miniaturas ${withThumb.length}/${previews.length}, ` +
+        `fora da tela ${outside}`);
+    check(openOverlap < 0.02 && closeOverlap < 0.02, 'o leque nunca sobrepõe os ícones, abrindo ou fechando');
+    check(!labelRot, 'nada no leque fica girado (texto e miniaturas nítidos)');
+    check(withThumb.length === previews.length, 'imagens e PDFs do leque mostram a miniatura');
+    check(outside === 0, 'o leque cabe na tela');
+
+    // ---- Rótulo e bordas da dock passando o mouse ----
+    const items = d().getItems().filter(i => i.labelText);
+    const first = boxOf(items[0]._iconBin), last = boxOf(items.at(-1)._iconBin);
+    const y = Math.round(first.y + first.h / 2);
+    await mouse.moveAndSettle(first.x - 30, y - 200);
+    await sleep(500);
+    await mouse.moveAndSettle(first.x + 4, y);
+    await sleep(300);
+    const tipSample = () => {
+        const tip = d()._tooltip;
+        const skin = boxOf(d()._skin);
+        return {visible: tip.visible && tip.get_paint_opacity() > 0, x: tip.get_transformed_position()[0],
+            y: tip.get_transformed_position()[1], left: skin.x, right: skin.x + skin.w,
+            // Com a prévia de janelas aberta, o rótulo some de propósito.
+            over: !!d()._order.find(i => i.hover) && !d()._previews.visible && !d()._menu};
+    };
+    const stop = recordFrames(tipSample);
+    for (let x = first.x + 4; x <= last.x + last.w - 4; x += 3)
+        await mouse.moveTo(x, y);
+    await sleep(300);
+    const sweep = stop();
+    let tipJump = 0, edgeJump = 0, gaps = 0, wasShown = false;
+    for (let i = 1; i < sweep.length; i++) {
+        const [a, b] = [sweep[i - 1], sweep[i]];
+        if (a.visible && b.visible)
+            tipJump = Math.max(tipJump, Math.hypot(b.x - a.x, b.y - a.y));
+        edgeJump = Math.max(edgeJump, Math.abs(b.left - a.left), Math.abs(b.right - a.right));
+        if (wasShown && b.over && !b.visible)
+            gaps++;
+        wasShown ||= b.visible;
+    }
+    // Entrando na dock de cima, direto no ícone da pilha.
+    const sb = boxOf(stack()._iconBin);
+    await mouse.moveAndSettle(sb.x + sb.w / 2, sb.y - 150);
+    await sleep(700);
+    const stopIn = recordFrames(tipSample);
+    for (let k = 1; k <= 10; k++)
+        await mouse.moveTo(sb.x + sb.w / 2, sb.y - 150 + k * (150 + sb.h / 2) / 10);
+    await sleep(500);
+    const enter = stopIn();
+    let enterJump = 0, enterTip = 0;
+    for (let i = 1; i < enter.length; i++) {
+        const [a, b] = [enter[i - 1], enter[i]];
+        enterJump = Math.max(enterJump, Math.abs(b.left - a.left), Math.abs(b.right - a.right));
+        if (a.visible && b.visible)
+            enterTip = Math.max(enterTip, Math.hypot(b.x - a.x, b.y - a.y));
+    }
+    await mouse.moveAndSettle(sb.x, sb.y - 300);
+    await sleep(600);
+    log('INFO', `FEEL rótulo: maior salto por quadro ${tipJump.toFixed(0)} px (passando), ` +
+        `${enterTip.toFixed(0)} px (entrando); some entre ícones ${gaps} quadros; ` +
+        `borda da dock: maior salto por quadro ${edgeJump.toFixed(1)} px (passando), ${enterJump.toFixed(1)} px (entrando)`);
+    // Um salto = andar num quadro só metade da distância entre dois ícones.
+    const pitch = boxOf(items[1]._iconBin).x - boxOf(items[0]._iconBin).x;
+    check(tipJump < pitch / 2, `o rótulo desliza de um ícone para o outro, sem saltar (${tipJump.toFixed(0)} < ${(pitch / 2).toFixed(0)} px)`);
+    check(gaps === 0, 'o rótulo não pisca entre um ícone e outro');
+    check(enterJump < 12, `a dock cresce aos poucos ao entrar com o mouse (${enterJump.toFixed(1)} px por quadro)`);
+    settings.reset('stack-folders');
+    settings.reset('stack-view');
+    // A pilha sai da dock encolhendo (lenta com o fator de lentidão).
+    await sleep(600 * St.Settings.get().slow_down_factor);
+}
+
 /** Todos os popups da dock, abertos e fechados várias vezes. */
 async function testPopupMotion(settings) {
     Main.overview.hide();
@@ -3079,7 +3263,10 @@ async function testPopupMotion(settings) {
             const item = appItem();
             item.hover = true;
             d().onItemHoverChanged(item);
-        }, async () => d()._hideTooltip()],
+        }, async () => {
+            appItem().hover = false;
+            d()._hideTooltip();
+        }],
         ['menu da dock', async () => d().openDockMenu(d()._skin), async () => d()._menu?.close()],
         ['menu do app', async () => d().openMenu(appItem(), new AppMenu(appItem())), async () => d()._menu?.close()],
         ['leque (10)', async () => {
@@ -3153,6 +3340,12 @@ async function testPopupMotion(settings) {
 }
 
 async function run() {
+    if (GLib.getenv('ORLA_TEST_ONLY') === 'feel') {
+        await sleep(3000);
+        await testFeel(orla().stateObj.getSettings());
+        log('DONE');
+        return;
+    }
     if (GLib.getenv('ORLA_TEST_ONLY') === 'popups') {
         await sleep(3000);
         await testPopupMotion(orla().stateObj.getSettings());
@@ -3233,6 +3426,7 @@ async function run() {
     await testTooltipText(settings);
     await testPartialRedraw(settings);
     await testPopupMotion(settings);
+    await testFeel(settings);
     if (!QUICK)
         await testAllSettings(settings);
     await testDisableEnable();
