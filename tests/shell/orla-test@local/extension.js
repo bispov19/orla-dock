@@ -348,7 +348,7 @@ async function testStackDrag(settings) {
         const plain = St.Clipboard.get_default().get_mimetypes(St.ClipboardType.CLIPBOARD);
         check(flying && stack()._dropEffects.size === 0 && !plain.includes('x-special/gnome-copied-files'),
             'soltar num lugar vazio: o arquivo volta voando para a pilha');
-        check(stack()._popup === null, 'o leque fecha depois do arraste');
+        check(!stack().popupOpen && stack()._popup?.opacity === 0, 'o leque fecha depois do arraste');
     }
 
     // 3. Clique simples continua abrindo o arquivo.
@@ -3009,7 +3009,156 @@ async function testPartialRedraw(settings) {
     await sleep(600);
 }
 
+/**
+ * Mede a abertura de um popup: o tempo para montá-lo (a chamada que abre), o
+ * trabalho de cada quadro da animação e quantas vezes o vidro refez o
+ * desfoque inteiro (copiou a tela de novo).
+ */
+async function measureOpen(name, open, close, {wait = 450} = {}) {
+    // Só o vidro dos popups (o da dock é medido à parte).
+    const glassCopies = () => {
+        let n = 0;
+        for (const [, entry] of manager().surfaceGlass._attached)
+            n += entry.effect.stats.copied;
+        return n;
+    };
+    const dockCopies = () => manager()._docks[0]._blurEffect.stats?.copied ?? 0;
+    const dock0 = dockCopies();
+    const frames = [];
+    let began = 0;
+    const a = global.stage.connect('before-update', () => (began = GLib.get_monotonic_time()));
+    const b = global.stage.connect('after-paint', () => {
+        if (began)
+            frames.push((GLib.get_monotonic_time() - began) / 1000);
+        began = 0;
+    });
+    const copies = glassCopies();
+    const t0 = GLib.get_monotonic_time();
+    await open();
+    const build = (GLib.get_monotonic_time() - t0) / 1000;
+    await sleep(wait);
+    global.stage.disconnect(a);
+    global.stage.disconnect(b);
+    const copied = glassCopies() - copies;
+    const dockCopied = dockCopies() - dock0;
+    await close();
+    await sleep(wait);
+    const sorted = [...frames].sort((x, y) => x - y);
+    return {name, build, frames: frames.length, first: frames[0] ?? 0,
+        p95: sorted[Math.floor(sorted.length * 0.95)] ?? 0, worst: sorted.at(-1) ?? 0, copied, dockCopied};
+}
+
+/** Todos os popups da dock, abertos e fechados várias vezes. */
+async function testPopupMotion(settings) {
+    Main.overview.hide();
+    const iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    iface.set_boolean('enable-hot-corners', false);
+    settings.set_boolean('blur-enabled', true);
+    settings.set_string('blur-material', 'liquid');
+    // Uma pasta cheia (a grade mostra até 200) e uma pequena (o leque).
+    const big = `${OUT}/pilha-cheia`, small = `${OUT}/pilha-leque`;
+    GLib.mkdir_with_parents(big, 0o755);
+    GLib.mkdir_with_parents(small, 0o755);
+    for (let i = 0; i < 200; i++)
+        GLib.file_set_contents(`${big}/arquivo-${String(i).padStart(3, '0')}.txt`, `${i}\n`);
+    for (let i = 0; i < 10; i++)
+        GLib.file_set_contents(`${small}/nota-${i}.txt`, `${i}\n`);
+    const bigUri = Gio.File.new_for_path(big).get_uri();
+    const smallUri = Gio.File.new_for_path(small).get_uri();
+    settings.set_strv('stack-folders', [smallUri, bigUri]);
+    const win = await openWindow();
+    await sleep(2500);
+    const {AppMenu} = await import(`file://${orla().path}/lib/appMenu.js`);
+    const d = () => manager()._docks[0];
+    const stack = uri => d().getItems().find(i => i.key === `stack:${uri}`);
+    const appWithWindow = () => d().getItems().find(i => i.app?.get_windows?.().length > 0);
+    const appItem = () => d().getItems().find(i => i.app);
+
+    const cases = [
+        ['rótulo', async () => {
+            const item = appItem();
+            item.hover = true;
+            d().onItemHoverChanged(item);
+        }, async () => d()._hideTooltip()],
+        ['menu da dock', async () => d().openDockMenu(d()._skin), async () => d()._menu?.close()],
+        ['menu do app', async () => d().openMenu(appItem(), new AppMenu(appItem())), async () => d()._menu?.close()],
+        ['leque (10)', async () => {
+            settings.set_enum('stack-view', 2);
+            stack(smallUri).openPopup();
+        }, async () => stack(smallUri).closePopup()],
+        ['grade (200)', async () => {
+            settings.set_enum('stack-view', 1);
+            stack(bigUri).openPopup();
+        }, async () => stack(bigUri).closePopup()],
+        ['lista (200)', async () => {
+            settings.set_enum('stack-view', 3);
+            stack(bigUri).openPopup();
+        }, async () => stack(bigUri).closePopup()],
+        ['prévias', async () => d().showPreviews(appWithWindow(), true), async () => d().hidePreviews()],
+        ['menu iniciar', async () => manager().openStartMenu(), async () => manager()._startMenu?.close()],
+    ];
+    const results = [];
+    for (const [name, open, close] of cases) {
+        if (name === 'prévias' && !appWithWindow())
+            continue;
+        const runs = [];
+        for (let i = 0; i < 4; i++)
+            runs.push(await measureOpen(name, open, close));
+        // A primeira abertura (pode montar caches) e a média das outras.
+        const rest = runs.slice(1);
+        const avg = key => rest.reduce((acc, r) => acc + r[key], 0) / rest.length;
+        const r = {name, build1: runs[0].build, build: avg('build'), first: avg('first'), p95: avg('p95'),
+            worst: Math.max(...rest.map(x => x.worst)), copied: avg('copied'), dockCopied: avg('dockCopied'),
+            frames: avg('frames')};
+        results.push(r);
+        log('INFO', `POPUP ${name}: montar ${r.build1.toFixed(1)} ms (1ª) / ${r.build.toFixed(1)} ms, ` +
+            `1º quadro ${r.first.toFixed(1)} ms, p95 ${r.p95.toFixed(1)} ms, pior ${r.worst.toFixed(1)} ms, ` +
+            `desfoque do popup refeito ${r.copied.toFixed(1)}× (dock ${r.dockCopied.toFixed(1)}×) em ` +
+            `${r.frames.toFixed(0)} quadros`);
+    }
+
+    // Abrir e fechar rápido, repetido: termina limpo.
+    const before = Main.uiGroup.get_n_children();
+    for (let i = 0; i < 20; i++) {
+        stack(smallUri).togglePopup();
+        await sleep(i % 3 ? 30 : 90);
+    }
+    stack(smallUri).closePopup();
+    for (let i = 0; i < 12; i++) {
+        d().openDockMenu(d()._skin);
+        await sleep(25);
+        d()._menu?.close();
+        await sleep(25);
+    }
+    for (let i = 0; i < 12; i++) {
+        manager().toggleStartMenu();
+        await sleep(i % 2 ? 40 : 110);
+    }
+    manager()._startMenu?.close();
+    await sleep(1200);
+    // (O popup da pilha fica "dormindo": na tela, invisível e sem pegar o mouse.)
+    const pop = stack(smallUri)._popup;
+    check(!stack(smallUri).popupOpen && pop?.opacity === 0 && !d()._menu &&
+        Main.uiGroup.get_n_children() <= before && !d().busy,
+    `abrir e fechar rápido termina limpo (atores ${before} → ${Main.uiGroup.get_n_children()})`);
+
+    settings.reset('stack-folders');
+    settings.reset('stack-view');
+    for (const key of ['blur-material', 'blur-enabled'])
+        settings.reset(key);
+    iface.reset('enable-hot-corners');
+    win?.delete(global.get_current_time());
+    await sleep(800);
+    return results;
+}
+
 async function run() {
+    if (GLib.getenv('ORLA_TEST_ONLY') === 'popups') {
+        await sleep(3000);
+        await testPopupMotion(orla().stateObj.getSettings());
+        log('DONE');
+        return;
+    }
     if (GLib.getenv('ORLA_TEST_ONLY') === 'partial') {
         await sleep(3000);
         await testPartialRedraw(orla().stateObj.getSettings());
@@ -3083,6 +3232,7 @@ async function run() {
     await testMaterials(settings);
     await testTooltipText(settings);
     await testPartialRedraw(settings);
+    await testPopupMotion(settings);
     if (!QUICK)
         await testAllSettings(settings);
     await testDisableEnable();
