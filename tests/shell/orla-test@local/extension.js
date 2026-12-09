@@ -3125,21 +3125,27 @@ async function testFeel(settings) {
                 worst = Math.max(worst, overlap(a, b) / Math.max(1, Math.min(a.w * a.h, b.w * b.h)));
             }
         }
-        return {worst, shown: buttons.length, rot: Math.max(0, ...fanItems().map(b => Math.abs(b.rotation_angle_z)))};
+        const done = fanItems().every(b => b.opacity === 255 && b.translation_y === 0);
+        const gone = fanItems().every(b => b.opacity === 0);
+        return {worst, shown: buttons.length, rot: Math.max(0, ...fanItems().map(b => Math.abs(b.rotation_angle_z))),
+            t: GLib.get_monotonic_time() / 1000, done, gone};
     };
     const fanStats = [];
     for (let run = 0; run < 3; run++) {
         const stop = recordFrames(fanSample);
+        var t0 = GLib.get_monotonic_time() / 1000;
         stack().openPopup();
-        await sleep(600);
+        await sleep(800);
         const open = stop();
         if (run === 0)
             await screenshot('feel-leque-aberto');
         const stop2 = recordFrames(fanSample);
+        const t1 = GLib.get_monotonic_time() / 1000;
         stack().closePopup();
-        await sleep(600);
+        await sleep(800);
         const close = stop2();
-        fanStats.push({open, close});
+        fanStats.push({open, close, openMs: (open.find(f => f.done)?.t ?? NaN) - t0,
+            closeMs: (close.find(f => f.gone)?.t ?? NaN) - t1, frames: open.filter(f => !f.done).length});
     }
     const maxOf = (frames, key) => Math.max(0, ...frames.map(f => f[key]));
     const openOverlap = Math.max(...fanStats.map(s => maxOf(s.open, 'worst')));
@@ -3163,7 +3169,8 @@ async function testFeel(settings) {
     log('INFO', `FEEL leque: sobreposição máx. abrindo ${(openOverlap * 100).toFixed(0)}% / fechando ` +
         `${(closeOverlap * 100).toFixed(0)}% (área dos ícones), aberto ${(final.worst * 100).toFixed(0)}%, ` +
         `rotação máx. ${rot.toFixed(1)}°, miniaturas ${withThumb.length}/${previews.length}, ` +
-        `fora da tela ${outside}`);
+        `fora da tela ${outside}, abre em ${fanStats[1].openMs.toFixed(0)} ms (${fanStats[1].frames} quadros), ` +
+        `fecha em ${fanStats[1].closeMs.toFixed(0)} ms`);
     // O leque da 2.2.0, como no macOS: arco com inclinação leve, aberto sem
     // nenhum item por cima de outro.
     check(final.worst < 0.02 && labelRot && rot < 12, 'o leque aberto fica organizado no arco, sem itens sobrepostos');
