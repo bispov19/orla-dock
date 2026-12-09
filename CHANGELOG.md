@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.3
+
+### Corrigido
+- **O leque às vezes abria mais alto, com um vão de "arquivo fantasma" embaixo**: no clique o ícone
+  da pilha ainda está ampliado e levantado pela onda do mouse, e o leque media a posição dele
+  assim (57 px acima, quase a altura de um item). Agora o leque, a grade e a lista usam a posição
+  do ícone em repouso: abrem sempre rentes à dock, no mesmo lugar, e o leque mostra todos os
+  arquivos que cabem.
+
 ## 2.3.2
 
 ### Corrigido
